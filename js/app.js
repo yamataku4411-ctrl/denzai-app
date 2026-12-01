@@ -96,6 +96,7 @@ document.addEventListener('error', (e) => {
 }, true);
 const unitOf = (p) => p.unit || '個';
 function boxLabel(p) {
+  if (p.pieceOnly) return `1${esc(unitOf(p))}から発注`;
   return p.boxQty ? `${p.boxQty}${unitOf(p)}入り` : '<span class="tag-warn">箱入数 要確認</span>';
 }
 const supName = (id) => (S.suppliers.find((s) => s.id === id) || { name: '(削除された発注先)' }).name;
@@ -206,10 +207,10 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
     openSheet(`
       <div class="sheet-head">${imgHtml(p)}<div><div class="model">${esc(p.model)}</div><div>${esc(p.name)}</div><div class="muted">${esc(p.maker || '')}</div><div style="margin-top:4px;font-weight:700">${boxLabel(p)}</div></div></div>
       ${S.suppliers.length > 1 ? `<div class="chips" style="padding-top:0">${S.suppliers.map((s) => `<button class="chip sm" data-sa="sup" data-v="${esc(s.id)}" aria-pressed="${s.id === st.supplierId}">${esc(s.name)}</button>`).join('')}</div>` : ''}
-      <div class="stepper${boxOk ? '' : ' disabled'}"><div class="lbl">箱数<small>${boxOk ? `1箱＝${p.boxQty}${esc(u)}` : '箱入数が要確認のため選択できません'}</small></div>
-        <div class="ctl"><button data-sa="box-" aria-label="箱数を減らす" ${boxOk ? '' : 'disabled'}>－</button><input id="inBox" type="number" inputmode="numeric" min="0" value="${q.boxes}" ${boxOk ? '' : 'disabled'} aria-label="箱数"><button class="plus" data-sa="box+" aria-label="箱数を増やす" ${boxOk ? '' : 'disabled'}>＋</button></div></div>
+      ${p.pieceOnly ? '' : `<div class="stepper${boxOk ? '' : ' disabled'}"><div class="lbl">箱数<small>${boxOk ? `1箱＝${p.boxQty}${esc(u)}` : '箱入数が要確認のため選択できません'}</small></div>
+        <div class="ctl"><button data-sa="box-" aria-label="箱数を減らす" ${boxOk ? '' : 'disabled'}>－</button><input id="inBox" type="number" inputmode="numeric" min="0" value="${q.boxes}" ${boxOk ? '' : 'disabled'} aria-label="箱数"><button class="plus" data-sa="box+" aria-label="箱数を増やす" ${boxOk ? '' : 'disabled'}>＋</button></div></div>`}
       ${boxOk ? `<div class="quick">${[1, 2, 3, 5, 10].map((n) => `<button data-sa="boxset" data-v="${n}">${n}箱</button>`).join('')}</div>` : ''}
-      <div class="stepper${looseOk ? '' : ' disabled'}"><div class="lbl">バラ<small>${looseOk ? `1${esc(u)}単位` : '箱単位でのみ発注できます'}</small></div>
+      <div class="stepper${looseOk ? '' : ' disabled'}"><div class="lbl">${p.pieceOnly ? '数量' : 'バラ'}<small>${looseOk ? `1${esc(u)}単位` : '箱単位でのみ発注できます'}</small></div>
         <div class="ctl"><button data-sa="loose-" aria-label="バラを減らす" ${looseOk ? '' : 'disabled'}>－</button><input id="inLoose" type="number" inputmode="numeric" min="0" value="${q.loose}" ${looseOk ? '' : 'disabled'} aria-label="バラ数量"><button class="plus" data-sa="loose+" aria-label="バラを増やす" ${looseOk ? '' : 'disabled'}>＋</button></div></div>
       <div class="sumline"><span>合計発注数量${q.boxes && q.loose ? `<br><small class="muted">${p.boxQty}${esc(u)}×${q.boxes}箱＋バラ${q.loose}${esc(u)}</small>` : ''}</span><b id="sumTotal">${q.total}${esc(u)}</b></div>
       ${q.total <= 0 ? '<p class="err" style="text-align:center">数量を1以上にしてください</p>' : ''}
@@ -225,7 +226,7 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
     if (act === 'loose-') st.loose = Math.max(0, st.loose - 1);
     if (act === 'boxset') st.boxes = Number(el.dataset.v);
     if (act === 'sup') st.supplierId = el.dataset.v;
-    if (act === 'input') { st.boxes = Math.max(0, parseInt($('#inBox').value, 10) || 0); st.loose = Math.max(0, parseInt($('#inLoose').value, 10) || 0); }
+    if (act === 'input') { st.boxes = $('#inBox') ? Math.max(0, parseInt($('#inBox').value, 10) || 0) : 0; st.loose = Math.max(0, parseInt($('#inLoose').value, 10) || 0); }
     if (act === 'commit') {
       try {
         S.cart = addToCart(S.cart, p, st.boxes, st.loose, st.supplierId, { replace: mode === 'edit' });
@@ -281,10 +282,10 @@ function viewCart() {
   <div class="box">${lines.map((l) => {
     const p = l.product; const q = calcTotal(p, l.boxes, l.loose); const u = esc(unitOf(p));
     return `<div class="citem"><button class="tap" style="border:0;background:none;padding:0" data-action="edit-qty" data-id="${esc(p.id)}">${imgHtml(p)}</button>
-      <div><div class="model">${esc(p.model)}</div><div class="nm">${esc(p.name)}</div><div class="muted">箱入数：${p.boxQty ? `${p.boxQty}${u}` : '<span class="tag-warn">要確認</span>'}</div></div>
+      <div><div class="model">${esc(p.model)}</div><div class="nm">${esc(p.name)}</div><div class="muted">${p.pieceOnly ? `1${u}から発注` : `箱入数：${p.boxQty ? `${p.boxQty}${u}` : '<span class="tag-warn">要確認</span>'}`}</div></div>
       <div class="qrow">
         ${canOrderBox(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="-1" aria-label="箱を減らす">－</button><span>${q.boxes}箱</span><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="1" aria-label="箱を増やす">＋</button></div>` : ''}
-        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><span>バラ${q.loose}</span><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
+        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><span>${p.pieceOnly ? q.loose + u : 'バラ' + q.loose}</span><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
         <span class="total">計 ${q.total}${u}</span>
         <button class="del" data-action="cart-del" data-id="${esc(p.id)}">削除</button>
       </div></div>`;

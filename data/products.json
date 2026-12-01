@@ -575,7 +575,7 @@
    "listPriceExTax": 1030,
    "boxQty": null,
    "unit": "枚",
-   "boxQtyStatus": "要確認",
+   "boxQtyStatus": "1枚単位で発注（利用者の指定）",
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
@@ -593,9 +593,10 @@
     "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
     "checkedAt": "2026-12-01",
     "nameMatched": true,
-    "note": "写真で箱入数を確認できず。公式カタログにも梱包数の記載なし。 実物写真（袋入り1枚）を受領。箱入数は写真から確認できず要確認のまま。 利用者の指示により表示・発注文の型番を「WTF7007」に変更（メーカー正式品番は WTF7007W）。"
+    "note": "写真で箱入数を確認できず。公式カタログにも梱包数の記載なし。 実物写真（袋入り1枚）を受領。箱入数は写真から確認できず要確認のまま。 利用者の指示により表示・発注文の型番を「WTF7007」に変更（メーカー正式品番は WTF7007W）。 利用者の指示により1枚単位で発注する設定に変更。"
    },
-   "officialModel": "WTF7007W"
+   "officialModel": "WTF7007W",
+   "pieceOnly": true
   },
   {
    "id": "WTC7091W",

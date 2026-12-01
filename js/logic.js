@@ -103,8 +103,11 @@ export function buildOrderText(lines, opts = {}) {
     out.push(`${circled(idx + 1)} ${p.model}`); // 型番は必ず先頭・省略しない
     out.push(p.name);
     if (boxes > 0) out.push(`${p.boxQty}${u}入り × ${boxes}箱`);
-    if (loose > 0) out.push(`バラ：${loose}${u}`);
-    if (!p.boxQty) out.push('（箱入数要確認）');
+    if (p.pieceOnly) out.push(`数量：${loose}${u}`); // 1個単位で注文する商品（箱入数を使わない）
+    else {
+      if (loose > 0) out.push(`バラ：${loose}${u}`);
+      if (!p.boxQty) out.push('（箱入数要確認）');
+    }
     out.push(`合計：${total}${u}`);
     out.push('', SEP, '');
   });

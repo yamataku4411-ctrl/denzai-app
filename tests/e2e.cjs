@@ -67,7 +67,8 @@ const step = async (name, fn) => {
   });
   await step('箱入数要確認商品（WTF7007W）は箱数不可・バラで発注', async () => {
     await page.click('.card[data-id="WTF7007W"] .tap');
-    assert.ok(await page.locator('[data-sa="box+"]').isDisabled());
+    assert.equal(await page.locator('[data-sa="box+"]').count(), 0, '箱数の操作は出さない');
+    assert.match(await page.textContent('.card[data-id="WTF7007W"] .qty'), /1枚から発注/);
     await page.click('[data-sa="loose+"]');
     assert.equal(await page.textContent('#sumTotal'), '2枚');
     await sheetBtn('発注リストに追加').click();
