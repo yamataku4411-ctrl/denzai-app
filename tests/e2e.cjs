@@ -1,0 +1,236 @@
+// 実ブラウザでの動作テスト（iPhone相当の画面）: node tests/e2e.cjs http://localhost:8765/ [screenshotDir]
+const { chromium, devices } = require('playwright');
+const assert = require('assert/strict');
+const BASE = process.argv[2] || 'http://localhost:8765/';
+const SHOTS = process.argv[3];
+const results = [];
+const step = async (name, fn) => {
+  try { await fn(); results.push(['OK', name]); } catch (e) { results.push(['NG', name, e.message.split('\n')[0]]); }
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let lineUrl = null;
+  await ctx.route('https://line.me/**', (r) => { lineUrl = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: '<p>LINE</p>' }); });
+  const shot = async (n) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${n}.png` }); };
+  const sheetBtn = (t) => page.locator('#sheet .sheet-panel button', { hasText: t });
+
+  await page.goto(BASE);
+  await page.waitForSelector('.card');
+
+  await step('ホーム: 32商品を2列カード表示・型番を省略なし表示', async () => {
+    assert.equal(await page.locator('.card').count(), 32);
+    const boxes = await page.locator('.card').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top));
+    assert.equal(Math.round(boxes[0]), Math.round(boxes[1]));
+    const m = await page.locator('.card .model').allTextContents();
+    assert.ok(m.includes('WN39929020') && m.includes('WTF113238W'));
+    const clipped = await page.locator('.card .model').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    assert.equal(clipped, 0);
+    await shot('01-home');
+  });
+  await step('カテゴリー絞り込み（プレート=10件, テレビ=2件）', async () => {
+    await page.click('[data-cat="プレート"]'); assert.equal(await page.locator('.card').count(), 10);
+    await page.click('[data-cat="テレビ"]'); assert.equal(await page.locator('.card').count(), 2);
+    await page.click('[data-cat="すべて"]');
+  });
+  await step('型番部分一致・商品名検索', async () => {
+    await page.fill('#q', '7007'); await page.waitForTimeout(250);
+    assert.deepEqual(await page.locator('.card .model').allTextContents(), ['WTF7007W']);
+    await page.fill('#q', 'テレホン'); await page.waitForTimeout(250);
+    assert.equal(await page.locator('.card').count(), 2);
+    await page.fill('#q', ''); await page.waitForTimeout(250);
+  });
+  await step('数量選択: 2箱＋バラ5個＝合計25個', async () => {
+    await page.click('.card[data-id="WT50519"] .tap');
+    await page.waitForSelector('#sheet:not([hidden])');
+    await page.click('[data-sa="box+"]');
+    for (let i = 0; i < 5; i++) await page.click('[data-sa="loose+"]');
+    assert.equal(await page.textContent('#sumTotal'), '25個');
+    await shot('02-qty');
+    await sheetBtn('発注リストに追加').click();
+  });
+  await step('数量0では追加不可', async () => {
+    await page.click('.card[data-id="WTC7101W"] .tap');
+    await page.click('[data-sa="box-"]');
+    assert.equal(await page.textContent('#sumTotal'), '0枚');
+    assert.ok(await page.locator('[data-sa="commit"]').isDisabled());
+    await page.click('#sheet [data-action="close-sheet"].btn');
+  });
+  await step('箱単位のみ商品はバラ選択不可（WT3700020）', async () => {
+    await page.click('.card[data-id="WT3700020"] .tap');
+    assert.ok(await page.locator('[data-sa="loose+"]').isDisabled());
+    await page.click('#sheet [data-action="close-sheet"].btn');
+  });
+  await step('箱入数要確認商品（WTF7007W）は箱数不可・バラで発注', async () => {
+    await page.click('.card[data-id="WTF7007W"] .tap');
+    assert.ok(await page.locator('[data-sa="box+"]').isDisabled());
+    await page.click('[data-sa="loose+"]');
+    assert.equal(await page.textContent('#sumTotal'), '2枚');
+    await sheetBtn('発注リストに追加').click();
+  });
+  await step('「＋追加」ボタンで1箱追加・同一商品は合算', async () => {
+    await page.click('.card[data-id="WTF13033WK"] [data-action="quick-add"]');
+    await page.click('.card[data-id="WTF13033WK"] [data-action="quick-add"]');
+    await page.click('.card[data-id="WTF13033WK"] [data-action="quick-add"]');
+    const c = await page.evaluate(() => window.__denzai.S.cart.find((x) => x.productId === 'WTF13033WK'));
+    assert.equal(c.boxes, 3);
+    assert.equal(await page.textContent('#navBadge'), '3');
+  });
+  await step('お気に入り登録と絞り込み', async () => {
+    await page.click('.card[data-id="NR3170W"] [data-action="fav"]');
+    await page.click('#nav [data-nav="fav"]');
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 1);
+    assert.deepEqual(await page.locator('.card .model').allTextContents(), ['NR3170W']);
+    await page.click('#nav [data-nav="home"]');
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 32);
+  });
+  await step('再読み込み後も発注リスト・お気に入りが残る（永続保存）', async () => {
+    await page.reload(); await page.waitForSelector('.card');
+    const s = await page.evaluate(() => ({ c: window.__denzai.S.cart.length, f: window.__denzai.S.favorites }));
+    assert.equal(s.c, 3); assert.deepEqual(s.f, ['NR3170W']);
+  });
+  await step('よく使う順で上位表示', async () => {
+    const first = await page.locator('.card .model').first().textContent();
+    assert.equal(first, 'WTF13033WK');
+  });
+  await step('発注リスト: 表示・数量変更・任意項目・プレビュー', async () => {
+    await page.click('#nav [data-nav="cart"]');
+    await page.waitForSelector('.citem');
+    assert.equal(await page.locator('.citem').count(), 3);
+    await page.click('[data-action="cq"][data-id="WTF13033WK"][data-f="boxes"][data-d="-1"]');
+    await page.click('summary');
+    await page.fill('#m-site', '山田様邸');
+    await page.click('[data-action="meta-set"][data-f="deliveryDate"] >> nth=1');
+    const pv = await page.textContent('#preview');
+    assert.match(pv, /① WT50519\n埋込ほたるスイッチB\n10個入り × 2箱\nバラ：5個\n合計：25個/);
+    assert.match(pv, /10個入り × 2箱\n合計：20個/);
+    assert.match(pv, /現場名：山田様邸/);
+    assert.match(pv, /希望納期：/);
+    await shot('03-cart');
+  });
+  await step('発注内容をコピー', async () => {
+    await page.click('[data-action="copy-order"]');
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(clip, /^【電材発注依頼】/);
+    assert.match(clip, /WTF7007W/);
+  });
+  await step('発注リストを保存→下書き履歴', async () => {
+    await page.click('[data-action="save-draft"]');
+    const h = await page.evaluate(() => window.__denzai.S.history);
+    assert.equal(h.length, 1); assert.equal(h[0].status, 'draft');
+  });
+  let sharedText;
+  await step('LINEで発注: 正しいURLで共有・発注済みにはしない', async () => {
+    await page.click('[data-action="send-line"]');
+    await page.waitForURL(/line\.me/);
+    assert.ok(lineUrl.startsWith('https://line.me/R/share?text='));
+    sharedText = decodeURIComponent(lineUrl.split('text=')[1]);
+    assert.match(sharedText, /^【電材発注依頼】\n\nお世話になっております。/);
+    assert.match(sharedText, /発注品目：3種類\nメーカー：Panasonic/);
+    await page.goBack(); await page.waitForSelector('#sheet:not([hidden])');
+    const h = await page.evaluate(() => window.__denzai.S.history);
+    assert.equal(h.length, 1, '下書きと同じ履歴を更新');
+    assert.equal(h[0].status, 'shared');
+    assert.equal(h[0].text, sharedText);
+    await shot('04-confirm');
+  });
+  await step('送信確認後に発注済み・リストを空に', async () => {
+    await sheetBtn('送信した').click();
+    const s = await page.evaluate(() => ({ h: window.__denzai.S.history[0], c: window.__denzai.S.cart.length }));
+    assert.equal(s.h.status, 'ordered'); assert.equal(s.c, 0);
+    assert.ok(s.h.items.every((i) => i.model && i.total > 0));
+    assert.ok(s.h.orderNo && s.h.supplierName && s.h.createdAt);
+  });
+  await step('発注履歴から再発注', async () => {
+    await page.click('#nav [data-nav="history"]');
+    await page.click('.hitem');
+    await shot('05-history');
+    await page.click('[data-action="reorder"]');
+    await page.waitForSelector('.citem');
+    assert.equal(await page.locator('.citem').count(), 3);
+  });
+  await step('入荷記録: 一部入荷→入荷済み', async () => {
+    await page.click('#nav [data-nav="history"]');
+    await page.click('.hitem');
+    await page.click('[data-action="receive"]');
+    await page.fill('[data-rid="WT50519"]', '10');
+    await sheetBtn('記録する').click();
+    assert.equal(await page.evaluate(() => window.__denzai.S.history[0].status), 'partial');
+    await page.click('[data-action="receive"]');
+    await sheetBtn('記録する').click();
+    assert.equal(await page.evaluate(() => window.__denzai.S.history[0].status), 'received');
+  });
+  await step('在庫: 初期在庫未登録の商品は入荷しても未登録のまま', async () => {
+    const inv = await page.evaluate(() => window.__denzai.S.inventory.WT50519);
+    assert.equal(inv.stock, null);
+  });
+  await step('商品追加: 重複型番は登録不可', async () => {
+    await page.goto(BASE + '#settings/add');
+    await page.fill('#f-model', 'wt-50519');
+    assert.match(await page.textContent('#dupMsg'), /登録済み/);
+    await page.fill('#f-name', 'テスト');
+    await page.click('[data-action="pf-confirm"]');
+    assert.match(await page.textContent('#pfErr'), /既に登録/);
+  });
+  await step('商品追加: 写真付きで新規登録（確認画面を経由）', async () => {
+    await page.fill('#f-model', 'abc1234w');
+    await page.fill('#f-name', 'テスト商品');
+    await page.click('[data-action="pf-cat"][data-v="その他"]');
+    await page.fill('#f-box', '');
+    await page.setInputFiles('#picIn', { name: 'p.png', mimeType: 'image/png', buffer: require('fs').readFileSync(__dirname + '/../icons/icon-192.png') });
+    await page.waitForSelector('[data-action="pf-crop"]');
+    await page.click('[data-action="pf-crop"]');
+    await sheetBtn('この範囲を使う').click();
+    await page.click('[data-action="pf-confirm"]');
+    await sheetBtn('登録する').click();
+    await page.waitForURL(/#settings\/products/);
+    const p = await page.evaluate(() => window.__denzai.S.byId.get('ABC1234W'));
+    assert.equal(p.boxQty, null);
+    assert.ok(await page.evaluate(() => window.__denzai.S.images.has('ABC1234W')));
+  });
+  let backupPath;
+  await step('バックアップ作成', async () => {
+    await page.goto(BASE + '#settings/backup');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="backup"]')]);
+    backupPath = await dl.path();
+    const j = JSON.parse(require('fs').readFileSync(backupPath, 'utf8'));
+    assert.equal(j.app, 'denzai-order'); assert.ok(j.kv.history.length === 1);
+  });
+  await step('全削除→バックアップから復元', async () => {
+    await page.evaluate(async () => { indexedDB.deleteDatabase('denzai-order'); });
+    await page.reload(); await page.waitForSelector('.card, .empty, .box');
+    await page.goto(BASE + '#settings/backup'); await page.reload(); await page.waitForSelector('#restoreFile', { state: 'attached' });
+    assert.equal(await page.evaluate(() => window.__denzai.S.history.length), 0);
+    page.once('dialog', (d) => d.accept());
+    await page.setInputFiles('#restoreFile', backupPath);
+    await page.waitForTimeout(1500); await page.waitForSelector('#view .box');
+    assert.equal(await page.evaluate(() => window.__denzai.S.history.length), 1);
+    assert.ok(await page.evaluate(() => window.__denzai.S.byId.has('ABC1234W')));
+  });
+  await step('PWA: manifest・Service Worker・アイコン', async () => {
+    const m = await (await page.request.get(BASE + 'manifest.webmanifest')).json();
+    assert.equal(m.display, 'standalone');
+    for (const i of m.icons) assert.equal((await page.request.get(BASE + i.src)).status(), 200);
+    assert.equal((await page.request.get(BASE + 'icons/apple-touch-icon.png')).status(), 200);
+    const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; });
+    assert.ok(reg);
+  });
+  await step('オフラインでも起動', async () => {
+    await page.goto(BASE + '#home'); await page.waitForSelector('.card');
+    await ctx.setOffline(true);
+    await page.reload(); await page.waitForSelector('.card');
+    assert.ok((await page.locator('.card').count()) >= 32);
+    await ctx.setOffline(false);
+  });
+  await step('JavaScriptエラーなし', async () => { assert.deepEqual(errors, []); });
+
+  await browser.close();
+  for (const r of results) console.log(r.join(' | '));
+  const ng = results.filter((r) => r[0] === 'NG').length;
+  console.log(`\n${results.length - ng}/${results.length} passed`);
+  process.exit(ng ? 1 : 0);
+})();

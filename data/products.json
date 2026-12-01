@@ -1,0 +1,986 @@
+{
+ "schemaVersion": 1,
+ "updatedAt": "2026-12-01",
+ "categories": [
+  "スイッチ",
+  "ハンドル",
+  "コンセント",
+  "プレート",
+  "取付枠",
+  "取付金具",
+  "テレビ",
+  "LAN・通信",
+  "その他"
+ ],
+ "units": [
+  "個",
+  "枚",
+  "セット",
+  "箱",
+  "本",
+  "m",
+  "巻"
+ ],
+ "products": [
+  {
+   "id": "WT50519",
+   "model": "WT50519",
+   "maker": "Panasonic",
+   "name": "埋込ほたるスイッチB",
+   "officialName": "コスモシリーズワイド21 埋込ほたるスイッチB(片切)",
+   "category": "スイッチ",
+   "spec": "発売日:2016年07月21日 シリーズ コスモシリーズワイド21 / 定格 15 A 300 V AC (表示ランプは100 V用) / タイプ 埋込ほたるスイッチB / 種類 片切 / 端子 ねじなし端子付(電線差し込み式)",
+   "listPriceExTax": 610,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 1,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT50519.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT50519&item_no=WT50519&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT50519&item_no=WT50519&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WT50529",
+   "model": "WT50529",
+   "maker": "Panasonic",
+   "name": "埋込ほたるスイッチC",
+   "officialName": "コスモシリーズワイド21 埋込ほたるスイッチC(3路)",
+   "category": "スイッチ",
+   "spec": "発売日:2016年07月21日 シリーズ コスモシリーズワイド21 / 定格 15 A 300 V AC (表示ランプは100 V用) / タイプ 埋込ほたるスイッチC / 種類 3路 / 端子 ねじなし端子付(電線差し込み式)",
+   "listPriceExTax": 775,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 2,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT50529.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT50529&item_no=WT50529&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT50529&item_no=WT50529&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WT3031W",
+   "model": "WT3031W",
+   "maker": "Panasonic",
+   "name": "シングルスイッチ用ハンドル 表示・ネーム付",
+   "officialName": "コスモシリーズワイド21 埋込スイッチハンドル(表示・ネーム付)(ホワイト)",
+   "category": "ハンドル",
+   "spec": "発売日:2000年04月21日 シリーズ コスモシリーズワイド21 / タイプ 埋込スイッチハンドル / 種類 表示・ネーム付 / 色 ホワイト",
+   "listPriceExTax": 385,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 3,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT3031W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3031W&item_no=WT3031W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3031W&item_no=WT3031W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WT3032W",
+   "model": "WT3032W",
+   "maker": "Panasonic",
+   "name": "ダブルスイッチ用ハンドル 表示・ネーム付",
+   "officialName": "コスモシリーズワイド21 埋込ダブルスイッチハンドル(表示・ネーム付)(ホワイト)",
+   "category": "ハンドル",
+   "spec": "発売日:2000年04月21日 シリーズ コスモシリーズワイド21 / タイプ 埋込ダブルスイッチハンドル / 種類 表示・ネーム付 / 色 ホワイト",
+   "listPriceExTax": 385,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 4,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT3032W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3032W&item_no=WT3032W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3032W&item_no=WT3032W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WT3033W",
+   "model": "WT3033W",
+   "maker": "Panasonic",
+   "name": "トリプルスイッチ用ハンドル 表示・ネーム付",
+   "officialName": "コスモシリーズワイド21 埋込トリプルスイッチハンドル(表示・ネーム付)(ホワイト)",
+   "category": "ハンドル",
+   "spec": "発売日:2000年04月21日 シリーズ コスモシリーズワイド21 / タイプ 埋込トリプルスイッチハンドル / 種類 表示・ネーム付 / 色 ホワイト",
+   "listPriceExTax": 385,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 5,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT3033W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3033W&item_no=WT3033W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3033W&item_no=WT3033W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN1001SW",
+   "model": "WN1001SW",
+   "maker": "Panasonic",
+   "name": "埋込コンセント",
+   "officialName": "埋込コンセント(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:1997年03月21日 定格 15 A 125 V / タイプ 埋込コンセント / 色 ホワイト / 端子 ねじなし端子付(電線差し込み式)",
+   "listPriceExTax": 210,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 6,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN1001SW.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN1001SW&item_no=WN1001SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN1001SW&item_no=WN1001SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF13033WK",
+   "model": "WTF13033WK",
+   "maker": "Panasonic",
+   "name": "埋込トリプルコンセント",
+   "officialName": "埋込トリプルコンセント(金属枠付)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:2001年04月21日 シリーズ コスモシリーズワイド21 / 定格 15 A 125 V / タイプ 埋込トリプルコンセント / 種類 金属枠付 / 色 ホワイト / 端子 ねじなし端子付(電線差し込み式)",
+   "listPriceExTax": 530,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 7,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF13033WK.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF13033WK&item_no=WTF13033WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF13033WK&item_no=WTF13033WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF11313WK",
+   "model": "WTF11313WK",
+   "maker": "Panasonic",
+   "name": "アースターミナル付接地コンセント",
+   "officialName": "埋込アースターミナル付接地コンセント(金属枠付)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:2001年04月21日 定格 15 A 125 V / タイプ 埋込アースターミナル付接地コンセント / 種類 金属枠付 / 色 ホワイト / 端子 電線・接地端子 : ねじなし端子式(電線差し込み方式) ア-スタ-ミナル : 押締端子式",
+   "listPriceExTax": 810,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 8,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF11313WK.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF11313WK&item_no=WTF11313WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF11313WK&item_no=WTF11313WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF113238W",
+   "model": "WTF113238W",
+   "maker": "Panasonic",
+   "name": "アースターミナル付接地ダブルコンセント",
+   "officialName": "コスモシリーズワイド21 埋込アースターミナル付接地ダブルコンセント(金属枠付)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:2008年11月21日 シリーズ コスモシリーズワイド21 / 定格 15 A 125 V / タイプ 埋込アースターミナル付接地ダブルコンセント / 種類 金属枠付 / 色 ホワイト / 端子 電源・接地端子 : ねじなし端子(電線差し込み式) ア-スタ-ミナル : 押締端子式",
+   "listPriceExTax": 980,
+   "boxQty": 5,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 9,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF113238W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF113238W&item_no=WTF113238W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF113238W&item_no=WTF113238W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF19223WK",
+   "model": "WTF19223WK",
+   "maker": "Panasonic",
+   "name": "15A・20A兼用250V接地コンセント",
+   "officialName": "15A・20A兼用埋込接地コンセント(250V)(金属枠付)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:2001年04月21日 シリーズ コスモシリーズワイド21 / 定格 20 A 250 V / タイプ 15A・20A兼用埋込接地コンセント / 種類 250V / 種別 金属枠付 / 色 ホワイト / 端子 電線・接地端子:ねじなし端子式(電線差し込み方式)",
+   "listPriceExTax": 810,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 10,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF19223WK.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF19223WK&item_no=WTF19223WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF19223WK&item_no=WTF19223WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN3075SW",
+   "model": "WN3075SW",
+   "maker": "Panasonic",
+   "name": "アースターミナル",
+   "officialName": "アースターミナル(フラット形)(フル端子式)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:1997年03月21日 タイプ アースターミナル / 種類 フラット形 / 種別 フル端子式 / 色 ホワイト / 端子 接地端子 : ねじなし端子式(電線差し込み式) ア-スタ-ミナル : 押締端子式",
+   "listPriceExTax": 390,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 11,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3075SW.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3075SW&item_no=WN3075SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3075SW&item_no=WN3075SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTC7101W",
+   "model": "WTC7101W",
+   "maker": "Panasonic",
+   "name": "スイッチプレート1連用",
+   "officialName": "コスモシリーズワイド21 スイッチプレート(1連用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ スイッチプレート / コ数 1連用 / 色 ホワイト",
+   "listPriceExTax": 260,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 12,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7101W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7101W&item_no=WTC7101W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7101W&item_no=WTC7101W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTC7102W",
+   "model": "WTC7102W",
+   "maker": "Panasonic",
+   "name": "スイッチプレート2連用",
+   "officialName": "コスモシリーズワイド21 スイッチプレート(2連用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ スイッチプレート / コ数 2連用 / 色 ホワイト",
+   "listPriceExTax": 520,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 13,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7102W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7102W&item_no=WTC7102W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7102W&item_no=WTC7102W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7001W",
+   "model": "WTF7001W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート1個用",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(1コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 1コ用 / 色 ホワイト",
+   "listPriceExTax": 260,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 14,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7001W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7001W&item_no=WTF7001W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7001W&item_no=WTF7001W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7002W",
+   "model": "WTF7002W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート2個用",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(2コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 2コ用 / 色 ホワイト",
+   "listPriceExTax": 260,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 15,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7002W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7002W&item_no=WTF7002W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7002W&item_no=WTF7002W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7003W",
+   "model": "WTF7003W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート3個用",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(3コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 3コ用 / 色 ホワイト",
+   "listPriceExTax": 260,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 16,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7003W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7003W&item_no=WTF7003W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7003W&item_no=WTF7003W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7074W",
+   "model": "WTF7074W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート4個用（3＋1）",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(3コ＋1コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 4コ用（3コ＋1コ用) / 色 ホワイト",
+   "listPriceExTax": 520,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 17,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7074W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7074W&item_no=WTF7074W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7074W&item_no=WTF7074W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7006W",
+   "model": "WTF7006W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート6個用",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(6コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 6コ用 / 色 ホワイト",
+   "listPriceExTax": 520,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 18,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7006W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7006W&item_no=WTF7006W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7006W&item_no=WTF7006W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF7007W",
+   "model": "WTF7007W",
+   "maker": "Panasonic",
+   "name": "コンセントプレート7個用（3＋3＋1）",
+   "officialName": "コスモシリーズワイド21 コンセントプレート(7コ用)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ コンセントプレート / コ数 7コ用 / 色 ホワイト",
+   "listPriceExTax": 1030,
+   "boxQty": null,
+   "unit": "枚",
+   "boxQtyStatus": "要確認",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 19,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7007W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": "写真で箱入数を確認できず。公式カタログにも梱包数の記載なし。"
+   }
+  },
+  {
+   "id": "WTC7091W",
+   "model": "WTC7091W",
+   "maker": "Panasonic",
+   "name": "カバープレート1連用",
+   "officialName": "コスモシリーズワイド21 カバープレート(1連)(取付枠付)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ カバープレート / 種類 取付枠付 / コ数 1連 / 色 ホワイト",
+   "listPriceExTax": 400,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 20,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7091W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7091W&item_no=WTC7091W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7091W&item_no=WTC7091W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTC7092W",
+   "model": "WTC7092W",
+   "maker": "Panasonic",
+   "name": "カバープレート2連用",
+   "officialName": "コスモシリーズワイド21 カバープレート(2連)(取付枠付)(ホワイト)",
+   "category": "プレート",
+   "spec": "発売日:2001年03月21日 シリーズ コスモシリーズワイド21 / タイプ カバープレート / 種類 取付枠付 / コ数 2連 / 色 ホワイト",
+   "listPriceExTax": 785,
+   "boxQty": 10,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 21,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7092W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7092W&item_no=WTC7092W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7092W&item_no=WTC7092W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WT3700020",
+   "model": "WT3700020",
+   "maker": "Panasonic",
+   "name": "埋込スイッチ取付枠",
+   "officialName": "コスモシリーズワイド21 埋込スイッチ用取付枠(20コ入)",
+   "category": "取付枠",
+   "spec": "発売日:2000年04月21日 シリーズ コスモシリーズワイド21 / タイプ 埋込スイッチ用取付枠 / 種類 20コ入",
+   "listPriceExTax": 3100,
+   "boxQty": 20,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
+   "allowLoose": false,
+   "jan": null,
+   "sortOrder": 22,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT3700020.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3700020&item_no=WT3700020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3700020&item_no=WT3700020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WTF3710K",
+   "model": "WTF3710K",
+   "maker": "Panasonic",
+   "name": "埋込絶縁コンセント取付枠",
+   "officialName": "埋込絶縁コンセント取付枠",
+   "category": "取付枠",
+   "spec": "発売日:2001年04月21日 タイプ 埋込絶縁コンセント取付枠",
+   "listPriceExTax": 155,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 23,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF3710K.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF3710K&item_no=WTF3710K&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF3710K&item_no=WTF3710K&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN3993K020",
+   "model": "WN3993K020",
+   "maker": "Panasonic",
+   "name": "石膏ボード用取付金具",
+   "officialName": "石膏ボード用はさみ金具(7～18mm壁用)",
+   "category": "取付金具",
+   "spec": "発売日:2018年04月21日 タイプ 石膏ボード用はさみ金具 / 種類 7～18mm壁用",
+   "listPriceExTax": 2300,
+   "boxQty": 20,
+   "unit": "セット",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "要確認",
+   "allowLoose": false,
+   "jan": null,
+   "sortOrder": 24,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3993K020.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3993K020&item_no=WN3993K020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3993K020&item_no=WN3993K020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": "公式品名に入数の記載なし。型番末尾「020」は20入りパック品番の付番と同形式ですが、公式の販売単位は要確認。安全のためバラ発注は無効にしています。"
+   }
+  },
+  {
+   "id": "WN39929020",
+   "model": "WN39929020",
+   "maker": "Panasonic",
+   "name": "石膏ボード用C型はさみ金具",
+   "officialName": "石膏ボード用C型はさみ金具(20コ入)",
+   "category": "取付金具",
+   "spec": "発売日:2014年01月01日 タイプ 石膏ボード用C型はさみ金具 / 種類 20コ入",
+   "listPriceExTax": 2300,
+   "boxQty": 20,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
+   "allowLoose": false,
+   "jan": null,
+   "sortOrder": 25,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN39929020.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN39929020&item_no=WN39929020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN39929020&item_no=WN39929020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": "写真の単位は「枚」、公式品名は「20コ入」。"
+   }
+  },
+  {
+   "id": "WN3996020",
+   "model": "WN3996020",
+   "maker": "Panasonic",
+   "name": "石膏ボード用取付押え金具",
+   "officialName": "石膏ボード用取付押え金具(9 - 30mm壁用)(20コ入)",
+   "category": "取付金具",
+   "spec": "発売日:1997年04月21日 タイプ 石膏ボード用取付押え金具 / 種類 20コ入 / 種別 9-30mm壁用",
+   "listPriceExTax": 2500,
+   "boxQty": 20,
+   "unit": "枚",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
+   "allowLoose": false,
+   "jan": null,
+   "sortOrder": 26,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3996020.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3996020&item_no=WN3996020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3996020&item_no=WN3996020&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "NR3170W",
+   "model": "NR3170W",
+   "maker": "Panasonic",
+   "name": "CAT6情報モジュラジャック",
+   "officialName": "ぐっとすシリーズ情報モジュラジャック(CAT6)(埋込型)(ホワイト)",
+   "category": "LAN・通信",
+   "spec": "発売日:2004年07月21日 シリーズ ぐっとすシリーズ / タイプ 情報モジュラジャック / 種類 CAT6 / 極数 8極8心 / 形状 埋込型 / カテゴリー CAT6 / 色 ホワイト",
+   "listPriceExTax": 2100,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 27,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/NR3170W.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=NR3170W&item_no=NR3170W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=NR3170W&item_no=NR3170W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WCS4711W",
+   "model": "WCS4711W",
+   "maker": "Panasonic",
+   "name": "テレビコンセント 送り配線用",
+   "officialName": "埋込高シールドテレビコンセント 送り配線用(電流通過形)(10～3224MHｚ)(ホワイト)",
+   "category": "テレビ",
+   "spec": "発売日:2018年01月21日 定格 適用周波数帯 10 MHz ~ 3224 MHz 電流通過容量 1 A 30 V AC ,0.8 A 15 V DC / タイプ 埋込高シールドテレビコンセント送り配線用 / 種類 電流通過形 / 色 ホワイト / 端子 ねじ端子式(同軸心線のみ、ねじなし端子式) ＴＶ接続口 :Ｆ型接栓式",
+   "listPriceExTax": 2900,
+   "boxQty": 5,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 28,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WCS4711W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS4711W&item_no=WCS4711W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS4711W&item_no=WCS4711W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WCS3013W",
+   "model": "WCS3013W",
+   "maker": "Panasonic",
+   "name": "テレビターミナル",
+   "officialName": "埋込ホーム用高シールドテレビターミナル（電流通過形）（10～3224MHz）（ホワイト）",
+   "category": "テレビ",
+   "spec": "発売日:2017年03月21日 定格 適用周波数帯 10 MHz～3224 MHz 電流通過容量 1 A 30 V AC、0.8 A 15 V DC / タイプ 埋込ホーム用高シールドテレビターミナル / 種類 電流通過形 / 色 ホワイト / 端子 入力端子:ねじ端子式(同軸心線のみ、ねじなし端子式) 出力端子:F型接栓式",
+   "listPriceExTax": 1690,
+   "boxQty": 10,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 29,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WCS3013W.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS3013W&item_no=WCS3013W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS3013W&item_no=WCS3013W&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN3020SW",
+   "model": "WN3020SW",
+   "maker": "Panasonic",
+   "name": "ブランクチップ",
+   "officialName": "ブランクチップ(ホワイト)",
+   "category": "その他",
+   "spec": "発売日:1998年04月21日 タイプ ブランクチップ / 色 ホワイト",
+   "listPriceExTax": 85,
+   "boxQty": 20,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 30,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3020SW.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3020SW&item_no=WN3020SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3020SW&item_no=WN3020SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN3021SW",
+   "model": "WN3021SW",
+   "maker": "Panasonic",
+   "name": "テレホンガイド",
+   "officialName": "テレホンガイド(ホワイト)",
+   "category": "LAN・通信",
+   "spec": "発売日:1996年04月21日 タイプ テレホンガイド / 色 ホワイト",
+   "listPriceExTax": 100,
+   "boxQty": 20,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 31,
+   "image": {
+    "officialUrl": null,
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3021SW&item_no=WN3021SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "公式画像なし（Vカタに掲載なし）。写真登録を推奨"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3021SW&item_no=WN3021SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  },
+  {
+   "id": "WN3022SW",
+   "model": "WN3022SW",
+   "maker": "Panasonic",
+   "name": "大穴テレホンガイド",
+   "officialName": "大穴テレホンガイド(ホワイト)",
+   "category": "LAN・通信",
+   "spec": "発売日:1996年04月21日 タイプ 大穴テレホンガイド / 色 ホワイト",
+   "listPriceExTax": 100,
+   "boxQty": 20,
+   "unit": "個",
+   "boxQtyStatus": "写真読取・公式梱包数未掲載",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "sortOrder": 32,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3022SW.gif",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3022SW&item_no=WN3022SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3022SW&item_no=WN3022SW&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": ""
+   }
+  }
+ ]
+}

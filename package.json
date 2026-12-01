@@ -1,0 +1,11 @@
+{
+  "name": "denzai-kantan-hatchu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "電材かんたん発注（PWA）",
+  "scripts": {
+    "start": "python3 -m http.server 8765",
+    "test": "node --test tests/logic.test.mjs",
+    "test:e2e": "node tests/e2e.cjs http://localhost:8765/"
+  }
+}
