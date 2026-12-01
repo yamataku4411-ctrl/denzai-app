@@ -241,9 +241,9 @@
    "category": "コンセント",
    "spec": "発売日:2001年04月21日 / シリーズ コスモシリーズワイド21 / 定格 15 A 125 V / タイプ 埋込ダブルコンセント / 種類 金属枠付 / 色 ホワイト / 端子 ねじなし端子付(電線差し込み式)",
    "listPriceExTax": 420,
-   "boxQty": null,
+   "boxQty": 10,
    "unit": "個",
-   "boxQtyStatus": "要確認",
+   "boxQtyStatus": "利用者の指定（10個入り）",
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
@@ -258,7 +258,7 @@
     "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF1502WK&item_no=WTF1502WK&b_cd=301&vcata_flg=1",
     "checkedAt": "2026-12-01",
     "nameMatched": true,
-    "note": "利用者の依頼で追加。箱入数は公式に記載がなく、写真等で未確認のため要確認。"
+    "note": "利用者の依頼で追加。箱入数は利用者の指定で10個入り（公式ページには梱包数の記載なし）。"
    },
    "sortOrder": 8
   },
