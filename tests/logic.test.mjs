@@ -9,9 +9,9 @@ import {
 const master = JSON.parse(readFileSync(new URL('../data/products.json', import.meta.url)));
 const P = Object.fromEntries(master.products.map((p) => [p.id, p]));
 
-test('商品マスター: 32件・型番重複なし・必須項目あり', () => {
-  assert.equal(master.products.length, 32);
-  assert.equal(new Set(master.products.map((p) => normalizeModel(p.model))).size, 32);
+test('商品マスター: 33件・型番重複なし・必須項目あり', () => {
+  assert.equal(master.products.length, 33);
+  assert.equal(new Set(master.products.map((p) => normalizeModel(p.model))).size, 33);
   for (const p of master.products) {
     assert.ok(p.model && p.name && p.category && p.unit, p.model);
     assert.ok(master.categories.includes(p.category), p.model);
@@ -98,11 +98,11 @@ test('発注文章: バラ・単位・任意項目・要確認', () => {
   assert.match(text, /発注品目：4種類/);
   assert.throws(() => buildOrderText([]));
 });
-test('全32商品で文章に型番が省略されず含まれる', () => {
+test('全33商品で文章に型番が省略されず含まれる', () => {
   const lines = master.products.map((p) => ({ product: p, boxes: p.boxQty ? 1 : 0, loose: p.boxQty ? 0 : 1 }));
   const text = buildOrderText(lines);
   for (const p of master.products) assert.ok(text.includes(`${p.model}\n`), p.model);
-  assert.match(text, /発注品目：32種類/);
+  assert.match(text, /発注品目：33種類/);
   assert.match(text, /\(21\) /);
 });
 

@@ -22,8 +22,8 @@ const step = async (name, fn) => {
   await page.goto(BASE);
   await page.waitForSelector('.card');
 
-  await step('ホーム: 32商品を2列カード表示・型番を省略なし表示', async () => {
-    assert.equal(await page.locator('.card').count(), 32);
+  await step('ホーム: 33商品を2列カード表示・型番を省略なし表示', async () => {
+    assert.equal(await page.locator('.card').count(), 33);
     const boxes = await page.locator('.card').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top));
     assert.equal(Math.round(boxes[0]), Math.round(boxes[1]));
     const m = await page.locator('.card .model').allTextContents();
@@ -87,7 +87,7 @@ const step = async (name, fn) => {
     await page.waitForFunction(() => document.querySelectorAll('.card').length === 1);
     assert.deepEqual(await page.locator('.card .model').allTextContents(), ['NR3170W']);
     await page.click('#nav [data-nav="home"]');
-    await page.waitForFunction(() => document.querySelectorAll('.card').length === 32);
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 33);
   });
   await step('再読み込み後も発注リスト・お気に入りが残る（永続保存）', async () => {
     await page.reload(); await page.waitForSelector('.card');
@@ -234,7 +234,7 @@ const step = async (name, fn) => {
     await page.goto(BASE + '#home'); await page.waitForSelector('.card');
     await ctx.setOffline(true);
     await page.reload(); await page.waitForSelector('.card');
-    assert.ok((await page.locator('.card').count()) >= 32);
+    assert.ok((await page.locator('.card').count()) >= 33);
     await ctx.setOffline(false);
   });
   await step('JavaScriptエラーなし', async () => { assert.deepEqual(errors, []); });

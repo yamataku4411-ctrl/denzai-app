@@ -233,6 +233,36 @@
    }
   },
   {
+   "id": "WTF1502WK",
+   "model": "WTF1502WK",
+   "maker": "Panasonic",
+   "name": "埋込ダブルコンセント",
+   "officialName": "埋込ダブルコンセント(金属枠付)(ホワイト)",
+   "category": "コンセント",
+   "spec": "発売日:2001年04月21日 / シリーズ コスモシリーズワイド21 / 定格 15 A 125 V / タイプ 埋込ダブルコンセント / 種類 金属枠付 / 色 ホワイト / 端子 ねじなし端子付(電線差し込み式)",
+   "listPriceExTax": 420,
+   "boxQty": null,
+   "unit": "個",
+   "boxQtyStatus": "要確認",
+   "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
+   "allowLoose": true,
+   "jan": null,
+   "image": {
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF1502WK.jpg",
+    "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF1502WK&item_no=WTF1502WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "usage": "メーカー公式画像。アプリには同梱せず端末から公式URLを直接参照"
+   },
+   "verification": {
+    "source": "Panasonic Vカタ 品番詳細",
+    "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF1502WK&item_no=WTF1502WK&b_cd=301&vcata_flg=1",
+    "checkedAt": "2026-12-01",
+    "nameMatched": true,
+    "note": "利用者の依頼で追加。箱入数は公式に記載がなく、写真等で未確認のため要確認。"
+   },
+   "sortOrder": 8
+  },
+  {
    "id": "WTF11313WK",
    "model": "WTF11313WK",
    "maker": "Panasonic",
@@ -247,7 +277,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 8,
+   "sortOrder": 9,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF11313WK.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF11313WK&item_no=WTF11313WK&b_cd=301&vcata_flg=1",
@@ -277,7 +307,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 9,
+   "sortOrder": 10,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF113238W-11C-.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF113238W&item_no=WTF113238W&b_cd=301&vcata_flg=1",
@@ -309,7 +339,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 10,
+   "sortOrder": 11,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF19223WK.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF19223WK&item_no=WTF19223WK&b_cd=301&vcata_flg=1",
@@ -339,7 +369,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 11,
+   "sortOrder": 12,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3075SW.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3075SW&item_no=WN3075SW&b_cd=301&vcata_flg=1",
@@ -369,7 +399,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 12,
+   "sortOrder": 13,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7101W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7101W&item_no=WTC7101W&b_cd=301&vcata_flg=1",
@@ -399,7 +429,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 13,
+   "sortOrder": 14,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7102W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7102W&item_no=WTC7102W&b_cd=301&vcata_flg=1",
@@ -429,7 +459,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 14,
+   "sortOrder": 15,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7001W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7001W&item_no=WTF7001W&b_cd=301&vcata_flg=1",
@@ -459,7 +489,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 15,
+   "sortOrder": 16,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7002W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7002W&item_no=WTF7002W&b_cd=301&vcata_flg=1",
@@ -489,7 +519,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 16,
+   "sortOrder": 17,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7003W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7003W&item_no=WTF7003W&b_cd=301&vcata_flg=1",
@@ -519,7 +549,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 17,
+   "sortOrder": 18,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7074W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7074W&item_no=WTF7074W&b_cd=301&vcata_flg=1",
@@ -549,7 +579,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 18,
+   "sortOrder": 19,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7006W.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7006W&item_no=WTF7006W&b_cd=301&vcata_flg=1",
@@ -579,7 +609,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 19,
+   "sortOrder": 20,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7007W-01C-.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
@@ -613,7 +643,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 20,
+   "sortOrder": 21,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7091W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7091W&item_no=WTC7091W&b_cd=301&vcata_flg=1",
@@ -643,7 +673,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 21,
+   "sortOrder": 22,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTC7092W.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTC7092W&item_no=WTC7092W&b_cd=301&vcata_flg=1",
@@ -673,7 +703,7 @@
    "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
    "allowLoose": false,
    "jan": null,
-   "sortOrder": 22,
+   "sortOrder": 23,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WT3700020.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WT3700020&item_no=WT3700020&b_cd=301&vcata_flg=1",
@@ -703,7 +733,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 23,
+   "sortOrder": 24,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF3710K.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF3710K&item_no=WTF3710K&b_cd=301&vcata_flg=1",
@@ -733,7 +763,7 @@
    "officialSalesUnit": "要確認",
    "allowLoose": false,
    "jan": null,
-   "sortOrder": 24,
+   "sortOrder": 25,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3993K020.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3993K020&item_no=WN3993K020&b_cd=301&vcata_flg=1",
@@ -763,7 +793,7 @@
    "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
    "allowLoose": false,
    "jan": null,
-   "sortOrder": 25,
+   "sortOrder": 26,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN39929020.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN39929020&item_no=WN39929020&b_cd=301&vcata_flg=1",
@@ -793,7 +823,7 @@
    "officialSalesUnit": "20コ入（公式品名に記載・1パック単位で販売）",
    "allowLoose": false,
    "jan": null,
-   "sortOrder": 26,
+   "sortOrder": 27,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3996020.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3996020&item_no=WN3996020&b_cd=301&vcata_flg=1",
@@ -823,7 +853,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 27,
+   "sortOrder": 28,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/NR3170W.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=NR3170W&item_no=NR3170W&b_cd=301&vcata_flg=1",
@@ -855,7 +885,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 28,
+   "sortOrder": 29,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WCS4711W.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS4711W&item_no=WCS4711W&b_cd=301&vcata_flg=1",
@@ -885,7 +915,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 29,
+   "sortOrder": 30,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WCS3013W.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WCS3013W&item_no=WCS3013W&b_cd=301&vcata_flg=1",
@@ -915,7 +945,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 30,
+   "sortOrder": 31,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3020SW.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3020SW&item_no=WN3020SW&b_cd=301&vcata_flg=1",
@@ -947,7 +977,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 31,
+   "sortOrder": 32,
    "image": {
     "officialUrl": null,
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3021SW&item_no=WN3021SW&b_cd=301&vcata_flg=1",
@@ -979,7 +1009,7 @@
    "officialSalesUnit": "1個単位の価格掲載（梱包数は公式未掲載）",
    "allowLoose": true,
    "jan": null,
-   "sortOrder": 32,
+   "sortOrder": 33,
    "image": {
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3022SW.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3022SW&item_no=WN3022SW&b_cd=301&vcata_flg=1",
