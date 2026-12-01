@@ -5,7 +5,7 @@ import {
   applyMovement, pendingQty, recommendedQty,
 } from './logic.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -916,7 +916,13 @@ document.addEventListener('visibilitychange', () => {
     $('#view').innerHTML = `<div class="empty">読み込みに失敗しました。<br>${esc(e.message)}<br><button class="btn" onclick="location.reload()">再読み込み</button></div>`;
   }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // 更新を確実に反映: sw.js は毎回サーバーに確認し、新しい版に切り替わったら1回だけ再読み込み
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
   }
 })();
 // テスト用の参照
