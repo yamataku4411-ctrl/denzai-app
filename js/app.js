@@ -5,7 +5,7 @@ import {
   applyMovement, pendingQty, recommendedQty,
 } from './logic.js';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -76,16 +76,20 @@ function placeholder(p) {
   return `<svg class="ph" viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(10 10) scale(.8)">${icon}</g></svg>`;
 }
 function imgHtml(p) {
+  // 優先順位: 端末で登録した写真 > メーカー公式画像(設定ON) > 同梱の撮影写真 > カテゴリー図
   const u = S.images.get(p.id);
   if (u) return `<div class="pimg"><img src="${esc(u)}" alt="${esc(p.model)}" loading="lazy"></div>`;
+  const photo = p.image && p.image.photoUrl;
   if (S.settings.showOfficialImages && p.image && p.image.officialUrl) {
-    return `<div class="pimg" data-ph="${esc(p.id)}"><img src="${esc(p.image.officialUrl)}" alt="${esc(p.model)}" loading="lazy" referrerpolicy="no-referrer" data-imgfail></div>`;
+    return `<div class="pimg" data-ph="${esc(p.id)}"><img src="${esc(p.image.officialUrl)}" alt="${esc(p.model)}" loading="lazy" referrerpolicy="no-referrer" data-imgfail ${photo ? `data-fallback="${esc(photo)}"` : ''}></div>`;
   }
+  if (photo) return `<div class="pimg" data-ph="${esc(p.id)}"><img src="${esc(photo)}" alt="${esc(p.model)}" loading="lazy" data-imgfail></div>`;
   return `<div class="pimg is-ph">${placeholder(p)}</div>`;
 }
 document.addEventListener('error', (e) => {
   const el = e.target;
   if (el.tagName === 'IMG' && el.hasAttribute('data-imgfail')) {
+    if (el.dataset.fallback) { const f = el.dataset.fallback; el.removeAttribute('data-fallback'); el.src = f; return; }
     const box = el.closest('[data-ph]'); const p = box && S.byId.get(box.dataset.ph);
     if (p) { box.innerHTML = placeholder(p); box.classList.add('is-ph'); }
   }

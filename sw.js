@@ -1,5 +1,5 @@
 // Service Worker: アプリ本体をキャッシュしてオフラインでも起動できるようにする
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = `denzai-${VERSION}`;
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/logic.js', './js/db.js', './js/ocr.js',
