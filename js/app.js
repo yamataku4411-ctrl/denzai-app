@@ -5,7 +5,7 @@ import {
   applyMovement, pendingQty, recommendedQty,
 } from './logic.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -17,7 +17,7 @@ const S = {
   ui: { cat: 'すべて', q: '', supplier: null },
 };
 const DEFAULT_SETTINGS = {
-  showOfficialImages: false, includeOrderNo: false, includeSupplierName: false, sort: 'usage',
+  showOfficialImages: true, includeOrderNo: false, includeSupplierName: false, sort: 'usage',
   greeting: 'お世話になっております。\n下記商品の発注をお願いします。', closing: 'よろしくお願いいたします。',
   lastBackupAt: null,
 };
@@ -30,6 +30,8 @@ async function load() {
   const vals = await Promise.all(keys.map((k) => db.get(k, defs[k])));
   keys.forEach((k, i) => { S[k] = vals[i] ?? defs[k]; });
   S.settings = { ...DEFAULT_SETTINGS, ...S.settings };
+  // v1.1: メーカー公式画像を既定で表示に変更（以前の既定OFFが保存されている端末も一度だけONにする）
+  if (!S.settings.imgDefaultV2) { S.settings.showOfficialImages = true; S.settings.imgDefaultV2 = true; await db.set('settings', S.settings); }
   if (!S.suppliers.length) { S.suppliers = [{ id: 's1', name: '電材屋' }]; await db.set('suppliers', S.suppliers); }
   S.ui.supplier = S.settings.currentSupplier && S.suppliers.some((s) => s.id === S.settings.currentSupplier) ? S.settings.currentSupplier : S.suppliers[0].id;
   for (const [k, v] of await db.entries('images')) S.images.set(k, v);
@@ -507,8 +509,8 @@ function viewSettings(a, b) {
     <a href="#settings/about">使い方・アプリ情報</a>
   </div>
   <div class="box"><h3>商品画像</h3>
-    <label class="toggle"><span>メーカー公式画像を表示<br><small class="muted">端末がパナソニック公式サイトの画像を直接読み込みます。公式サイト利用規約では画像の転載等に事前許諾が必要です。社内での参照用途に限り、必要に応じてメーカーへ確認のうえONにしてください。</small></span><input type="checkbox" data-setting="showOfficialImages" ${S.settings.showOfficialImages ? 'checked' : ''}></label>
-    <p class="muted">OFFの場合はカテゴリー図＋型番を表示します。各商品は「商品マスター管理」から自分で撮った写真を登録できます（登録写真が最優先）。</p></div>`;
+    <label class="toggle"><span>メーカー公式画像を表示<br><small class="muted">画像はアプリに保存せず、パナソニック公式サイトの各型番ページの画像を端末が直接読み込みます（通信が必要）。</small></span><input type="checkbox" data-setting="showOfficialImages" ${S.settings.showOfficialImages ? 'checked' : ''}></label>
+    <p class="muted">公式画像がない商品・OFFの場合はカテゴリー図を表示します。各商品は「商品マスター管理」から自分で撮った写真を登録できます（登録写真が最優先）。</p></div>`;
 }
 function viewSuppliers() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>発注先の管理</h2>

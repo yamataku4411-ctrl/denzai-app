@@ -17,7 +17,7 @@ test('商品マスター: 32件・型番重複なし・必須項目あり', () =
     assert.ok(master.categories.includes(p.category), p.model);
     assert.ok(p.verification.url && p.verification.checkedAt, p.model);
     assert.ok(p.image.checkedAt, p.model);
-    if (p.image.officialUrl) assert.ok(p.image.officialUrl.includes(p.model.split('-')[0]), `画像URLが型番と一致: ${p.model}`);
+    if (p.image.officialUrl) assert.ok(p.image.officialUrl.split('/').pop().startsWith(p.model), `画像URLが型番と一致: ${p.model}`);
   }
   assert.equal(P.WTF7007W.boxQty, null, 'WTF7007W は要確認');
   assert.equal(P.WTF113238W.boxQty, 5);
