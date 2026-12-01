@@ -584,14 +584,16 @@
     "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WTF7007W-01C-.jpg",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
     "checkedAt": "2026-12-01",
-    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示"
+    "usage": "メーカー公式画像。公式サイト利用規約により転載・公衆送信は事前許諾が必要なため、アプリには同梱せず、端末から公式URLを直接参照する設定（既定OFF）でのみ表示",
+    "photoUrl": "img/products/WTF7007W.jpg",
+    "photoSource": "利用者撮影の実物写真から切り抜き（2026-12-01）。型番表示は写っておらず、開口部の形（3コ＋3コ＋1コ）と公式画像の一致で判定。公式画像と向きを合わせるため180°回転"
    },
    "verification": {
     "source": "Panasonic Vカタ 品番詳細",
     "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WTF7007W&item_no=WTF7007W&b_cd=301&vcata_flg=1",
     "checkedAt": "2026-12-01",
     "nameMatched": true,
-    "note": "写真で箱入数を確認できず。公式カタログにも梱包数の記載なし。"
+    "note": "写真で箱入数を確認できず。公式カタログにも梱包数の記載なし。 実物写真（袋入り1枚）を受領。箱入数は写真から確認できず要確認のまま。"
    }
   },
   {
