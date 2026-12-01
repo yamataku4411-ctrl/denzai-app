@@ -255,6 +255,26 @@ function quickAdd(id) {
 }
 
 /* ================= 発注リスト ================= */
+/** 発注リストの箱数・バラ数をタップしたときの数量選択 */
+function pickQty(id, field) {
+  const c = S.cart.find((x) => x.productId === id && x.supplierId === S.ui.supplier); const p = S.byId.get(id);
+  if (!c || !p) return;
+  const u = unitOf(p);
+  const isBox = field === 'boxes';
+  const other = isBox ? c.loose : c.boxes;
+  const nums = [...Array(20)].map((_, i) => i + 1).concat([25, 30, 40, 50]);
+  if (other > 0) nums.unshift(0);
+  const label = (n) => (isBox ? `${n}箱` : p.pieceOnly ? `${n}${u}` : `バラ${n}`);
+  const sub = (n) => (isBox ? `${p.boxQty * n}${u}` : '');
+  openSheet(`<h3 style="margin:4px 0 4px"><span class="model">${esc(p.model)}</span></h3><p class="muted" style="margin:0 0 10px">${esc(p.name)}<br>${isBox ? `1箱＝${p.boxQty}${esc(u)}　` : ''}選んだ数に変更します</p>
+    <div class="pick-grid">${nums.map((n) => `<button data-sa="pick" data-v="${n}" aria-pressed="${c[field] === n}">${esc(label(n))}${sub(n) ? `<small>${esc(sub(n))}</small>` : ''}</button>`).join('')}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn" data-action="close-sheet">閉じる</button></div>`, (act, el) => {
+    if (act !== 'pick') return;
+    const n = { boxes: c.boxes, loose: c.loose }; n[field] = Number(el.dataset.v);
+    S.cart = addToCart(S.cart, p, n.boxes, n.loose, S.ui.supplier, { replace: true });
+    save('cart'); closeSheet(); toast(`${p.model} を ${calcTotal(p, n.boxes, n.loose).total}${u} にしました`); route();
+  });
+}
 function cartLines(sid) {
   return cartFor(sid).map((c) => ({ ...c, product: S.byId.get(c.productId) }));
 }
@@ -284,8 +304,8 @@ function viewCart() {
     return `<div class="citem"><button class="tap" style="border:0;background:none;padding:0" data-action="edit-qty" data-id="${esc(p.id)}">${imgHtml(p)}</button>
       <div><div class="model">${esc(p.model)}</div><div class="nm">${esc(p.name)}</div><div class="muted">${p.pieceOnly ? `1${u}から発注` : `箱入数：${p.boxQty ? `${p.boxQty}${u}` : '<span class="tag-warn">要確認</span>'}`}</div></div>
       <div class="qrow">
-        ${canOrderBox(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="-1" aria-label="箱を減らす">－</button><span>${q.boxes}箱</span><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="1" aria-label="箱を増やす">＋</button></div>` : ''}
-        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><span>${p.pieceOnly ? q.loose + u : 'バラ' + q.loose}</span><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
+        ${canOrderBox(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="-1" aria-label="箱を減らす">－</button><button class="mini-val" data-action="cq-pick" data-id="${esc(p.id)}" data-f="boxes" aria-label="箱数を選ぶ">${q.boxes}箱 ▾</button><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="1" aria-label="箱を増やす">＋</button></div>` : ''}
+        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><button class="mini-val" data-action="cq-pick" data-id="${esc(p.id)}" data-f="loose" aria-label="数量を選ぶ">${p.pieceOnly ? q.loose + u : 'バラ' + q.loose} ▾</button><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
         <span class="total">計 ${q.total}${u}</span>
         <button class="del" data-action="cart-del" data-id="${esc(p.id)}">削除</button>
       </div></div>`;
@@ -771,6 +791,7 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'cart-sup': S.ui.supplier = v; S.settings.currentSupplier = v; save('settings'); route(); break;
+    case 'cq-pick': pickQty(id, el.dataset.f); break;
     case 'cq': {
       const c = S.cart.find((x) => x.productId === id && x.supplierId === S.ui.supplier); const p = S.byId.get(id);
       const n = { boxes: c.boxes, loose: c.loose }; n[el.dataset.f] = Math.max(0, n[el.dataset.f] + Number(el.dataset.d));

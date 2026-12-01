@@ -113,6 +113,16 @@ const step = async (name, fn) => {
     assert.match(pv, /希望納期：/);
     await shot('03-cart');
   });
+  await step('発注リスト: 箱数をタップして一覧から選ぶ（5箱）', async () => {
+    await page.click('[data-action="cq-pick"][data-id="WT50519"][data-f="boxes"]');
+    await page.waitForSelector('.pick-grid');
+    await page.click('.pick-grid button[data-v="5"]');
+    const c = await page.evaluate(() => window.__denzai.S.cart.find((x) => x.productId === 'WT50519'));
+    assert.equal(c.boxes, 5); assert.equal(c.loose, 5);
+    await page.click('[data-action="cq-pick"][data-id="WT50519"][data-f="boxes"]');
+    await page.click('.pick-grid button[data-v="2"]');
+    assert.equal(await page.evaluate(() => window.__denzai.S.cart.find((x) => x.productId === 'WT50519').boxes), 2);
+  });
   await step('発注内容をコピー', async () => {
     await page.click('[data-action="copy-order"]');
     const clip = await page.evaluate(() => navigator.clipboard.readText());

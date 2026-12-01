@@ -91,7 +91,13 @@ a { color: var(--green-d); }
 .citem .total { font-size: 18px; font-weight: 800; margin-left: auto; }
 .mini-step { display: flex; align-items: center; border: 2px solid var(--bd); border-radius: 12px; overflow: hidden; }
 .mini-step button { width: 44px; height: 44px; border: 0; background: var(--bg2); font-size: 22px; font-weight: 700; }
-.mini-step span { min-width: 64px; text-align: center; font-weight: 700; font-size: 15px; }
+.mini-step span, .mini-step .mini-val { min-width: 72px; text-align: center; font-weight: 700; font-size: 15px; }
+.mini-step .mini-val { width: auto; height: 44px; border: 0; background: #fff; padding: 0 6px; color: var(--green-d); text-decoration: underline dotted; text-underline-offset: 4px; }
+.pick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pick-grid button { min-height: 56px; border-radius: 12px; border: 2px solid var(--bd); background: #fff; font-weight: 800; font-size: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.pick-grid button small { font-weight: 500; font-size: 11.5px; color: var(--mute); }
+.pick-grid button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.pick-grid button[aria-pressed="true"] small { color: #e8f6ee; }
 .del { border: 0; background: none; color: var(--red); font-weight: 700; min-height: 44px; padding: 0 8px; }
 .preview { white-space: pre-wrap; font-size: 14px; background: var(--bg2); border-radius: 12px; padding: 12px; max-height: 320px; overflow: auto; margin: 0; font-family: inherit; }
 details > summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
