@@ -39,7 +39,7 @@ const step = async (name, fn) => {
   });
   await step('型番部分一致・商品名検索', async () => {
     await page.fill('#q', '7007'); await page.waitForTimeout(250);
-    assert.deepEqual(await page.locator('.card .model').allTextContents(), ['WTF7007W']);
+    assert.deepEqual(await page.locator('.card .model').allTextContents(), ['WTF7007']);
     await page.fill('#q', 'テレホン'); await page.waitForTimeout(250);
     assert.equal(await page.locator('.card').count(), 2);
     await page.fill('#q', ''); await page.waitForTimeout(250);
@@ -116,7 +116,7 @@ const step = async (name, fn) => {
     await page.click('[data-action="copy-order"]');
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(clip, /^【電材発注依頼】/);
-    assert.match(clip, /WTF7007W/);
+    assert.match(clip, /WTF7007\n/);
   });
   await step('発注リストを保存→下書き履歴', async () => {
     await page.click('[data-action="save-draft"]');

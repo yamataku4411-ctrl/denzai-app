@@ -89,7 +89,7 @@ test('発注文章: バラ・単位・任意項目・要確認', () => {
   ], { deliveryDate: '12/3', site: '山田様邸', note: '午前着', orderNo: '20261201-001', includeOrderNo: true });
   assert.match(text, /① WT50519\n埋込ほたるスイッチB\n10個入り × 2箱\nバラ：5個\n合計：25個/);
   assert.match(text, /② WTC7101W\nスイッチプレート1連用\nバラ：3枚\n合計：3枚/);
-  assert.match(text, /③ WTF7007W\n.*\nバラ：2枚\n（箱入数要確認）\n合計：2枚/);
+  assert.match(text, /③ WTF7007\n.*\nバラ：2枚\n（箱入数要確認）\n合計：2枚/);
   assert.match(text, /④ WN3993K020\n.*\n20セット入り × 1箱\n合計：20セット/);
   assert.match(text, /希望納期：12\/3\n現場名：山田様邸\n備考：午前着/);
   assert.doesNotMatch(text, /納品場所/);
