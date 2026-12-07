@@ -1,0 +1,25 @@
+{
+ "updatedAt": "2026-12-07",
+ "catalogs": [
+  {
+   "file": "panasonic.json",
+   "maker": "Panasonic",
+   "count": 1178
+  },
+  {
+   "file": "jimbo.json",
+   "maker": "神保電器",
+   "count": 1965
+  },
+  {
+   "file": "toshiba.json",
+   "maker": "東芝ライテック",
+   "count": 1362
+  },
+  {
+   "file": "odelic.json",
+   "maker": "ODELIC",
+   "count": 914
+  }
+ ]
+}

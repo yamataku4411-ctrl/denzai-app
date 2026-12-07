@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   calcTotal, addToCart, buildOrderText, lineShareUrl, nextOrderNo, reorderToCart, normalizeModel, matchesQuery,
   validateNewProduct, extractModelCandidates, isValidJan, applyMovement, pendingQty, recommendedQty, canOrderLoose,
+  expandCatalog, CATEGORY_FILTERS,
 } from '../js/logic.js';
 
 const master = JSON.parse(readFileSync(new URL('../data/products.json', import.meta.url)));
@@ -170,4 +171,37 @@ test('在庫: 未登録は加算しない／入荷で増える／推奨発注', 
   assert.equal(pendingQty(hist, 'A'), 15, '送信未確認は発注残に含めない');
   assert.equal(recommendedQty({ boxQty: 10 }, { stock: 2, minStock: 30 }, 5), 30);
   assert.equal(recommendedQty({ boxQty: 10 }, { stock: null, minStock: 30 }, 0), null);
+});
+
+test('メーカーWebカタログ: 形式・重複なし・箱入数は要確認・カテゴリー有効', () => {
+  const idx = JSON.parse(readFileSync(new URL('../data/catalog/index.json', import.meta.url)));
+  assert.ok(idx.catalogs.length >= 3);
+  const ids = new Set(master.products.map((p) => p.id));
+  let total = 0;
+  for (const c of idx.catalogs) {
+    const cat = { ...c, ...JSON.parse(readFileSync(new URL(`../data/catalog/${c.file}`, import.meta.url))) };
+    assert.equal(cat.items.length, c.count, c.file);
+    for (const p of expandCatalog(cat)) {
+      assert.ok(p.id && p.model && p.name && p.maker, `${c.file} ${p.model}`);
+      assert.ok(!ids.has(p.id), `ID重複: ${p.id}`); ids.add(p.id);
+      assert.ok(CATEGORY_FILTERS.includes(p.category), `${p.model} ${p.category}`);
+      assert.equal(p.boxQty, null, '箱入数は推測しない');
+      assert.ok(/^https:\/\//.test(p.verification.url), p.model);
+      if (p.image.officialUrl) assert.ok(/^https:\/\//.test(p.image.officialUrl), p.model);
+      total++;
+    }
+  }
+  assert.ok(total > 3000, `件数 ${total}`);
+});
+test('カタログ商品: バラで発注でき、文章に型番が入る', () => {
+  const cat = { key: 't', maker: 'TestMaker', source: 's', sourceUrl: 'https://example.com', checkedAt: '2026-12-07',
+    items: [['TL-X1', 'LEDD-1(K)', 'LEDダウンライト', '照明', 'φ100', 4900, null, 'https://example.com/x']] };
+  const [p] = expandCatalog(cat);
+  assert.deepEqual(calcTotal(p, 2, 3), { boxes: 0, loose: 3, total: 3 });
+  const text = buildOrderText([{ product: p, boxes: 0, loose: 3 }]);
+  assert.match(text, /① LEDD-1\(K\)\nLEDダウンライト\nバラ：3個\n（箱入数要確認）\n合計：3個/);
+  assert.match(text, /メーカー：TestMaker/);
+  assert.ok(matchesQuery(p, 'ダウンライト φ100'));
+  assert.ok(matchesQuery(p, 'ledd1'));
+  assert.ok(!matchesQuery(p, 'ダウンライト φ150'));
 });

@@ -1,9 +1,10 @@
 // Service Worker: 通信できるときは常に最新を取得し、圏外のときだけ保存済みの画面で起動する
-const VERSION = 'v1.4.0';
+const VERSION = 'v1.5.0';
 const CACHE = `denzai-${VERSION}`;
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/logic.js', './js/db.js', './js/ocr.js',
-  './data/products.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './data/products.json', './data/catalog/index.json', './data/catalog/panasonic.json', './data/catalog/jimbo.json',
+  './data/catalog/toshiba.json', './data/catalog/odelic.json', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {

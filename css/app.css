@@ -22,10 +22,10 @@ a { color: var(--green-d); }
 .top { position: sticky; top: 0; z-index: 20; background: var(--bg); margin: 0 -12px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px; border-bottom: 1px solid var(--bd); }
 .top h1 { font-size: 18px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
 .top h1 .sub { font-size: 13px; font-weight: 400; color: var(--mute); margin-left: auto; }
-.search { display: flex; gap: 8px; }
-.search input { flex: 1; min-width: 0; height: 48px; border: 2px solid var(--bd); border-radius: 12px; padding: 0 14px; background: var(--bg2); font-size: 17px; }
+.search { display: flex; gap: 8px; flex-wrap: wrap; }
+.search input { flex: 1 1 100%; min-width: 0; height: 48px; border: 2px solid var(--bd); border-radius: 12px; padding: 0 14px; background: var(--bg2); font-size: 17px; }
 .search input:focus { outline: none; border-color: var(--green); background: #fff; }
-.search select { height: 48px; border: 2px solid var(--bd); border-radius: 12px; background: #fff; padding: 0 8px; font-size: 14px; max-width: 120px; }
+.search select { height: 48px; border: 2px solid var(--bd); border-radius: 12px; background: #fff; padding: 0 8px; font-size: 15px; flex: 1 1 0; min-width: 0; height: 42px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--bd); background: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; }
@@ -173,3 +173,7 @@ table.kv { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.kv th { text-align: left; color: var(--mute); font-weight: 600; width: 34%; padding: 6px 6px 6px 0; vertical-align: top; }
 table.kv td { padding: 6px 0; word-break: break-all; }
 table.kv tr + tr { border-top: 1px solid var(--bd); }
+
+.btn.more { display: block; width: 100%; margin: 14px 0 6px; }
+.spec { font-size: 13px; line-height: 1.5; margin: 0 0 10px; word-break: break-all; }
+.spec a { color: var(--green-d, #15803d); font-weight: 700; }

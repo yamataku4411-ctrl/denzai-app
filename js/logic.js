@@ -9,7 +9,7 @@ export const STATUSES = [
 ];
 export const statusLabel = (k) => (STATUSES.find((s) => s.key === k) || { label: k }).label;
 
-export const CATEGORY_FILTERS = ['すべて', 'スイッチ', 'ハンドル', 'コンセント', 'プレート', '取付枠', '取付金具', 'テレビ', 'LAN・通信', 'その他', 'お気に入り'];
+export const CATEGORY_FILTERS = ['すべて', 'スイッチ', 'ハンドル', 'コンセント', 'プレート', '取付枠', '取付金具', 'テレビ', 'LAN・通信', '照明', '配管・ボックス', 'ブレーカー・分電盤', 'その他', 'お気に入り'];
 
 /** 型番の正規化（重複判定・検索用）: 全角→半角、大文字化、空白とハイフンを除去 */
 export function normalizeModel(s) {
@@ -29,13 +29,34 @@ export function normalizeText(s) {
     .replace(/\s+/g, '');
 }
 
+/** 検索用キーを商品ごとに1回だけ作る（数千件でも入力のたびに再計算しない） */
+const KEY = new WeakMap();
+function searchKey(p) {
+  let k = KEY.get(p);
+  if (!k) { k = { m: normalizeModel(p.model) + ' ' + normalizeModel(p.officialModel), t: normalizeText([p.name, p.officialName, p.spec, p.maker, p.category].join(' ')) }; KEY.set(p, k); }
+  return k;
+}
 export function matchesQuery(p, q) {
   if (!q) return true;
+  const k = searchKey(p);
   const nm = normalizeModel(q);
-  if (nm && normalizeModel(p.model).includes(nm)) return true;
+  if (nm && k.m.includes(nm)) return true;
   if (p.jan && String(p.jan).includes(q.trim())) return true;
-  const t = normalizeText(q);
-  return normalizeText(p.name).includes(t) || normalizeText(p.officialName).includes(t);
+  // 空白区切りの複数語はすべて含むものに絞り込む（例: 「ダウンライト 100」）
+  const words = String(q).trim().split(/[\s　]+/).map(normalizeText).filter(Boolean);
+  return words.length > 0 && words.every((w) => k.t.includes(w) || k.m.includes(normalizeModel(w)));
+}
+
+/** メーカーWebカタログの圧縮データを商品オブジェクトに展開する（箱入数はカタログに無いため常に要確認） */
+export function expandCatalog(cat, startOrder = 10000) {
+  return cat.items.map(([id, model, name, category, spec, price, img, url], i) => ({
+    id, model, maker: cat.maker, name, officialName: name, category, spec: spec || '',
+    listPriceExTax: price || null, boxQty: null, unit: '個',
+    boxQtyStatus: '要確認（メーカーWebカタログに箱入数の記載なし）', officialSalesUnit: '', allowLoose: true, jan: null,
+    sortOrder: startOrder + i, catalog: cat.key,
+    image: { officialUrl: img || null, checkedAt: cat.checkedAt, usage: 'hotlink' },
+    verification: { source: cat.source, url: url || cat.sourceUrl, checkedAt: cat.checkedAt, nameMatched: true, note: '' },
+  }));
 }
 
 /** 合計数量 = 箱入数 × 箱数 + バラ数 。箱入数不明なら箱数は計算に使えない */

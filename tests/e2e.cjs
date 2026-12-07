@@ -22,8 +22,12 @@ const step = async (name, fn) => {
   await page.goto(BASE);
   await page.waitForSelector('.card');
 
-  await step('ホーム: 33商品を2列カード表示・型番を省略なし表示', async () => {
-    assert.equal(await page.locator('.card').count(), 33);
+  await step('ホーム: 基本33商品が先頭・60件ずつ表示・2列カード・型番を省略なし表示', async () => {
+    assert.equal(await page.locator('.card').count(), 60);
+    const first = await page.locator('.card').evaluateAll((els) => els.slice(0, 33).map((e) => e.dataset.id));
+    const base = await page.evaluate(() => window.__denzai.S.master.products.map((p) => p.id));
+    assert.deepEqual([...first].sort(), [...base].sort());
+    assert.match(await page.textContent('.count'), /^[\d,]+件（60件を表示中）/);
     const boxes = await page.locator('.card').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top));
     assert.equal(Math.round(boxes[0]), Math.round(boxes[1]));
     const m = await page.locator('.card .model').allTextContents();
@@ -32,17 +36,47 @@ const step = async (name, fn) => {
     assert.equal(clipped, 0);
     await shot('01-home');
   });
-  await step('カテゴリー絞り込み（プレート=10件, テレビ=2件）', async () => {
-    await page.click('[data-cat="プレート"]'); assert.equal(await page.locator('.card').count(), 10);
-    await page.click('[data-cat="テレビ"]'); assert.equal(await page.locator('.card').count(), 2);
+  const shownCats = () => page.evaluate(() => [...document.querySelectorAll('.card')].map((e) => window.__denzai.S.byId.get(e.dataset.id).category));
+  await step('カテゴリー絞り込み（プレート・テレビ・照明）', async () => {
+    await page.click('[data-cat="プレート"]'); let c = await shownCats(); assert.ok(c.length >= 10 && c.every((x) => x === 'プレート'));
+    await page.click('[data-cat="テレビ"]'); c = await shownCats(); assert.ok(c.length >= 2 && c.every((x) => x === 'テレビ'));
+    await page.click('[data-cat="照明"]'); c = await shownCats(); assert.ok(c.length > 0 && c.every((x) => x === '照明'));
     await page.click('[data-cat="すべて"]');
   });
+  await step('メーカー絞り込み・もっと見る', async () => {
+    const makers = await page.locator('#maker option').allTextContents();
+    for (const m of ['Panasonic', '神保電器', '東芝ライテック', 'ODELIC']) assert.ok(makers.includes(m), m);
+    await page.selectOption('#maker', '東芝ライテック');
+    const mk = await page.evaluate(() => [...document.querySelectorAll('.card')].map((e) => window.__denzai.S.byId.get(e.dataset.id).maker));
+    assert.ok(mk.length === 60 && mk.every((x) => x === '東芝ライテック'));
+    await page.click('[data-action="more"]'); assert.equal(await page.locator('.card').count(), 180);
+    await shot('01b-toshiba');
+    await page.selectOption('#maker', ''); assert.equal(await page.locator('.card').count(), 60);
+  });
   await step('型番部分一致・商品名検索', async () => {
-    await page.fill('#q', '7007'); await page.waitForTimeout(250);
-    assert.deepEqual(await page.locator('.card .model').allTextContents(), ['WTF7007']);
-    await page.fill('#q', 'テレホン'); await page.waitForTimeout(250);
-    assert.equal(await page.locator('.card').count(), 2);
-    await page.fill('#q', ''); await page.waitForTimeout(250);
+    try {
+      await page.fill('#q', '7007'); await page.waitForTimeout(300);
+      assert.equal((await page.locator('.card .model').allTextContents())[0], 'WTF7007');
+      await page.fill('#q', 'テレホン'); await page.waitForTimeout(300);
+      const ids = await page.locator('.card').evaluateAll((els) => els.map((e) => e.dataset.id));
+      assert.ok(ids.includes('WCS4711W') || ids.length >= 2, ids.join());
+      await page.fill('#q', 'ダウンライト φ100'); await page.waitForTimeout(300);
+      assert.ok(await page.locator('.card').count() > 0, '複数語検索');
+    } finally { await page.fill('#q', ''); await page.waitForTimeout(300); }
+  });
+  await step('カタログ商品: 箱入数要確認・バラで発注・公式ページリンク', async () => {
+    try {
+      await page.fill('#q', 'LEDD87050L(S)-LS'); await page.waitForTimeout(300);
+      await page.click('.card .tap');
+      assert.equal(await page.locator('#sheet [data-sa="box+"]').isDisabled(), true, '箱数は選べない');
+      assert.match(await page.getAttribute('#sheet .spec a', 'href'), /^https:\/\/saturn\.tlt\.co\.jp\//);
+      await page.click('[data-sa="loose+"]'); await page.click('[data-sa="loose+"]');
+      assert.equal(await page.textContent('#sumTotal'), '3個', '初期1個＋2');
+      await shot('02b-catalog');
+    } finally {
+      if (await page.locator('#sheet:not([hidden])').count()) await page.click('#sheet [data-action="close-sheet"].btn');
+      await page.fill('#q', ''); await page.waitForTimeout(300);
+    }
   });
   await step('数量選択: 2箱＋バラ5個＝合計25個', async () => {
     await page.click('.card[data-id="WT50519"] .tap');
@@ -87,7 +121,7 @@ const step = async (name, fn) => {
     await page.waitForFunction(() => document.querySelectorAll('.card').length === 1);
     assert.deepEqual(await page.locator('.card .model').allTextContents(), ['NR3170W']);
     await page.click('#nav [data-nav="home"]');
-    await page.waitForFunction(() => document.querySelectorAll('.card').length === 33);
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 60);
   });
   await step('再読み込み後も発注リスト・お気に入りが残る（永続保存）', async () => {
     await page.reload(); await page.waitForSelector('.card');

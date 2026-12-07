@@ -2,10 +2,11 @@ import * as db from './db.js';
 import {
   STATUSES, statusLabel, CATEGORY_FILTERS, normalizeModel, matchesQuery, calcTotal, canOrderLoose, canOrderBox,
   addToCart, buildOrderText, lineShareUrl, nextOrderNo, reorderToCart, validateNewProduct, isValidJan,
-  applyMovement, pendingQty, recommendedQty,
+  applyMovement, pendingQty, recommendedQty, expandCatalog,
 } from './logic.js';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
+const PAGE = 60; // ホームで一度に表示する件数
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -14,7 +15,8 @@ const S = {
   master: null, products: [], byId: new Map(), images: new Map(),
   custom: [], overrides: {}, favorites: [], usage: {}, cart: [], cartMeta: {}, history: [],
   suppliers: [], settings: {}, recentPlaces: [], recentSites: [], inventory: {}, movements: [],
-  ui: { cat: 'すべて', q: '', supplier: null },
+  catalogs: [], catalogProducts: [],
+  ui: { cat: 'すべて', q: '', supplier: null, maker: '', limit: PAGE },
 };
 const DEFAULT_SETTINGS = {
   showOfficialImages: true, includeOrderNo: false, includeSupplierName: false, sort: 'usage',
@@ -25,6 +27,7 @@ const DEFAULT_SETTINGS = {
 async function load() {
   const res = await fetch('data/products.json', { cache: 'no-cache' });
   S.master = await res.json();
+  await loadCatalogs();
   const keys = ['custom', 'overrides', 'favorites', 'usage', 'cart', 'cartMeta', 'history', 'suppliers', 'settings', 'recentPlaces', 'recentSites', 'inventory', 'movements'];
   const defs = { custom: [], overrides: {}, favorites: [], usage: {}, cart: [], cartMeta: {}, history: [], suppliers: [], settings: {}, recentPlaces: [], recentSites: [], inventory: {}, movements: [] };
   const vals = await Promise.all(keys.map((k) => db.get(k, defs[k])));
@@ -38,8 +41,26 @@ async function load() {
   rebuildProducts();
   db.requestPersist();
 }
+/** メーカーWebカタログ（data/catalog/*.json）を読み込む。失敗しても基本の商品だけで動く */
+async function loadCatalogs() {
+  try {
+    const idx = await (await fetch('data/catalog/index.json', { cache: 'no-cache' })).json();
+    const cats = await Promise.all(idx.catalogs.map(async (c) => {
+      try { const r = await fetch(`data/catalog/${c.file}`, { cache: 'no-cache' }); return r.ok ? { ...c, ...(await r.json()) } : null; } catch { return null; }
+    }));
+    S.catalogs = cats.filter(Boolean);
+    const seen = new Set(S.master.products.map((p) => normalizeModel(p.model)));
+    let order = 10000; const out = [];
+    for (const c of S.catalogs) {
+      for (const p of expandCatalog(c, order)) { const k = normalizeModel(p.model); if (!seen.has(k)) { seen.add(k); out.push(p); } }
+      order += 100000;
+    }
+    S.catalogProducts = out;
+  } catch { S.catalogs = []; S.catalogProducts = []; }
+}
 function rebuildProducts() {
   const list = S.master.products.map((p) => ({ ...p, ...(S.overrides[p.id] || {}), source: 'master' }))
+    .concat(S.catalogProducts.map((p) => (S.overrides[p.id] ? { ...p, ...S.overrides[p.id], source: 'master' } : Object.assign(p, { source: 'master' }))))
     .concat(S.custom.map((p) => ({ ...p, source: 'custom' })));
   S.allProducts = list;
   S.products = list.filter((p) => !p.hidden);
@@ -69,6 +90,9 @@ const CAT_ICON = {
   '取付金具': '<path d="M30 20h20v60H30zM50 30h20M50 70h20"/>',
   'テレビ': '<rect x="24" y="18" width="52" height="64" rx="8"/><circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="3"/>',
   'LAN・通信': '<rect x="24" y="18" width="52" height="64" rx="8"/><path d="M38 40h24v18h-6v6H44v-6h-6z"/>',
+  '照明': '<path d="M30 30h40l-8 22H38z"/><line x1="50" y1="14" x2="50" y2="30"/><path d="M42 60a8 8 0 0 0 16 0"/><line x1="36" y1="72" x2="32" y2="80"/><line x1="64" y1="72" x2="68" y2="80"/><line x1="50" y1="74" x2="50" y2="84"/>',
+  '配管・ボックス': '<rect x="40" y="30" width="36" height="40" rx="4"/><path d="M12 44h28M12 56h28"/><circle cx="58" cy="50" r="6"/>',
+  'ブレーカー・分電盤': '<rect x="22" y="14" width="56" height="72" rx="4"/><rect x="32" y="28" width="10" height="20"/><rect x="45" y="28" width="10" height="20"/><rect x="58" y="28" width="10" height="20"/><line x1="32" y1="64" x2="68" y2="64"/>',
   'その他': '<rect x="30" y="26" width="40" height="48" rx="6"/>',
 };
 function placeholder(p) {
@@ -144,6 +168,7 @@ function filtered(favOnly) {
   return sortedProducts(S.products.filter((p) => {
     if (cat === 'お気に入り' && !S.favorites.includes(p.id)) return false;
     if (cat !== 'すべて' && cat !== 'お気に入り' && p.category !== cat) return false;
+    if (S.ui.maker && p.maker !== S.ui.maker) return false;
     return matchesQuery(p, S.ui.q);
   }));
 }
@@ -170,7 +195,10 @@ function gridHtml(favOnly) {
       ? '<div class="empty">お気に入りはまだありません。<br>商品カードの ☆ をタップすると登録できます。</div>'
       : '<div class="empty">該当する商品がありません。<br><a href="#settings/add" class="btn">＋ 商品を追加する</a></div>';
   }
-  return `<p class="count">${list.length}件</p><div class="grid">${list.map(cardHtml).join('')}</div>`;
+  const shown = list.slice(0, S.ui.limit);
+  const rest = list.length - shown.length;
+  return `<p class="count">${list.length.toLocaleString()}件${rest > 0 ? `（${shown.length}件を表示中）` : ''}</p><div class="grid">${shown.map(cardHtml).join('')}</div>
+    ${rest > 0 ? `<button class="btn more" data-action="more">もっと見る（残り${rest.toLocaleString()}件）</button>` : ''}`;
 }
 function viewHome(favOnly) {
   const cats = favOnly ? '' : `<div class="chips" role="toolbar" aria-label="カテゴリー">${CATEGORY_FILTERS.map((c) => `<button class="chip" data-action="cat" data-cat="${esc(c)}" aria-pressed="${S.ui.cat === c}">${esc(c)}</button>`).join('')}</div>`;
@@ -178,6 +206,7 @@ function viewHome(favOnly) {
     <h1>${favOnly ? '★ お気に入り' : '電材かんたん発注'}<span class="sub">${S.suppliers.length > 1 ? '発注先：' + esc(supName(S.ui.supplier)) : ''}</span></h1>
     <div class="search">
       <input type="search" id="q" placeholder="型番・商品名で検索" value="${esc(S.ui.q)}" autocomplete="off" enterkeyhint="search" inputmode="search">
+      <select id="maker" aria-label="メーカー"><option value="">全メーカー</option>${makerList().map((m) => `<option value="${esc(m)}"${S.ui.maker === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
       <select id="sort" aria-label="並び順">
         <option value="usage"${S.settings.sort === 'usage' ? ' selected' : ''}>よく使う順</option>
         <option value="default"${S.settings.sort === 'default' ? ' selected' : ''}>標準順</option>
@@ -187,6 +216,10 @@ function viewHome(favOnly) {
     ${cats}
   </header>
   <div id="gridwrap">${gridHtml(favOnly)}</div>`;
+}
+function makerList() {
+  const n = new Map(); for (const p of S.products) if (p.maker) n.set(p.maker, (n.get(p.maker) || 0) + 1);
+  return [...n.keys()];
 }
 function refreshGrid() {
   const w = $('#gridwrap'); if (w) w.innerHTML = gridHtml(location.hash.startsWith('#fav'));
@@ -205,7 +238,8 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
     const looseOk = canOrderLoose(p);
     const boxOk = canOrderBox(p);
     openSheet(`
-      <div class="sheet-head">${imgHtml(p)}<div><div class="model">${esc(p.model)}</div><div>${esc(p.name)}</div><div class="muted">${esc(p.maker || '')}</div><div style="margin-top:4px;font-weight:700">${boxLabel(p)}</div></div></div>
+      <div class="sheet-head">${imgHtml(p)}<div><div class="model">${esc(p.model)}</div><div>${esc(p.name)}</div><div class="muted">${esc(p.maker || '')}${p.listPriceExTax ? `　希望小売 ${esc(p.listPriceExTax.toLocaleString())}円（税抜）` : ''}</div><div style="margin-top:4px;font-weight:700">${boxLabel(p)}</div></div></div>
+      ${p.catalog ? `<p class="muted spec">${esc(p.spec)}${p.spec ? '<br>' : ''}<a href="${esc(p.verification.url)}" target="_blank" rel="noopener">メーカー公式ページで仕様・画像を確認 ›</a></p>` : ''}
       ${S.suppliers.length > 1 ? `<div class="chips" style="padding-top:0">${S.suppliers.map((s) => `<button class="chip sm" data-sa="sup" data-v="${esc(s.id)}" aria-pressed="${s.id === st.supplierId}">${esc(s.name)}</button>`).join('')}</div>` : ''}
       ${p.pieceOnly ? '' : `<div class="stepper${boxOk ? '' : ' disabled'}"><div class="lbl">箱数<small>${boxOk ? `1箱＝${p.boxQty}${esc(u)}` : '箱入数が要確認のため選択できません'}</small></div>
         <div class="ctl"><button data-sa="box-" aria-label="箱数を減らす" ${boxOk ? '' : 'disabled'}>－</button><input id="inBox" type="number" inputmode="numeric" min="0" value="${q.boxes}" ${boxOk ? '' : 'disabled'} aria-label="箱数"><button class="plus" data-sa="box+" aria-label="箱数を増やす" ${boxOk ? '' : 'disabled'}>＋</button></div></div>`}
@@ -560,7 +594,8 @@ function viewMessage() {
 function viewProducts() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>商品マスター管理</h2>
   <a class="btn primary" href="#settings/add">＋ 商品を追加</a><div style="height:10px"></div>
-  <div class="box">${S.allProducts.map((p) => `<div class="list-row"><div style="width:56px;flex:none">${imgHtml(p)}</div><div class="grow"><div class="model">${esc(p.model)}${p.hidden ? ' <span class="tag-warn">非表示</span>' : ''}</div><div class="muted">${esc(p.name)}</div>
+  <p class="muted">メーカーWebカタログから取り込んだ${S.catalogProducts.length.toLocaleString()}件は、ホームで商品カードをタップ→数量画面から発注できます（ここには基本商品と追加商品を表示）。</p>
+  <div class="box">${S.allProducts.filter((p) => !p.catalog || S.overrides[p.id]).map((p) => `<div class="list-row"><div style="width:56px;flex:none">${imgHtml(p)}</div><div class="grow"><div class="model">${esc(p.model)}${p.hidden ? ' <span class="tag-warn">非表示</span>' : ''}</div><div class="muted">${esc(p.name)}</div>
     <div>${p.boxQty ? `<span class="tag-ok">${p.boxQty}${esc(unitOf(p))}入</span>` : '<span class="tag-warn">箱入数 要確認</span>'} ${p.allowLoose === false ? '<span class="tag-warn">箱単位のみ</span>' : ''} ${p.source === 'custom' ? '<span class="tag-ok">追加商品</span>' : ''}</div></div>
     <button class="btn small" data-action="goto" data-v="#settings/edit/${esc(p.id)}">編集</button></div>`).join('')}</div>`;
 }
@@ -577,7 +612,8 @@ function viewAbout() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>使い方・アプリ情報</h2>
   <div class="box"><h3>ホーム画面に追加</h3><p><b>iPhone：</b>Safariで開き、下の共有ボタン（□↑）→「ホーム画面に追加」。<br><b>Android：</b>Chromeで開き、右上︙→「ホーム画面に追加」または「アプリをインストール」。</p></div>
   <div class="box"><h3>発注の流れ</h3><ol style="padding-left:20px;margin:0"><li>商品カードをタップ → 箱数・バラを＋－で選ぶ</li><li>「発注リスト」で内容を確認</li><li>「LINEで発注する」→ LINEで送信先を選んで送信</li><li>アプリに戻って「送信した」を選ぶ → 発注済み</li></ol></div>
-  <div class="box"><h3>アプリ情報</h3><table class="kv"><tr><th>バージョン</th><td>${APP_VERSION}</td></tr><tr><th>商品マスター</th><td>${esc(S.master.updatedAt)}（${S.master.products.length}件）</td></tr><tr><th>保存先</th><td>この端末のブラウザ内（IndexedDB）</td></tr></table></div>`;
+  <div class="box"><h3>アプリ情報</h3><table class="kv"><tr><th>バージョン</th><td>${APP_VERSION}</td></tr><tr><th>商品マスター</th><td>${esc(S.master.updatedAt)}（基本${S.master.products.length}件）</td></tr>
+    ${S.catalogs.map((c) => `<tr><th>${esc(c.maker)}</th><td>${c.items.length.toLocaleString()}件（${esc(c.checkedAt)}確認）<br><a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.source)}</a></td></tr>`).join('')}<tr><th>保存先</th><td>この端末のブラウザ内（IndexedDB）</td></tr></table></div>`;
 }
 
 /* ---------- 商品追加・編集 ---------- */
@@ -779,7 +815,8 @@ document.addEventListener('click', async (e) => {
   switch (a) {
     case 'close-sheet': closeSheet(); break;
     case 'goto': location.hash = v; break;
-    case 'cat': S.ui.cat = el.dataset.cat; document.querySelectorAll('[data-action="cat"]').forEach((c) => c.setAttribute('aria-pressed', c === el)); refreshGrid(); break;
+    case 'more': S.ui.limit += PAGE * 2; refreshGrid(); break;
+    case 'cat': S.ui.limit = PAGE; S.ui.cat = el.dataset.cat; document.querySelectorAll('[data-action="cat"]').forEach((c) => c.setAttribute('aria-pressed', c === el)); refreshGrid(); break;
     case 'open-qty': openQty(id); break;
     case 'edit-qty': openQty(id, { mode: 'edit' }); break;
     case 'quick-add': quickAdd(id); break;
@@ -877,7 +914,7 @@ document.addEventListener('click', async (e) => {
 let qTimer;
 document.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.id === 'q') { clearTimeout(qTimer); qTimer = setTimeout(() => { S.ui.q = t.value; refreshGrid(); }, 120); return; }
+  if (t.id === 'q') { clearTimeout(qTimer); qTimer = setTimeout(() => { S.ui.q = t.value; S.ui.limit = PAGE; refreshGrid(); }, 150); return; }
   if (t.closest('#sheet') && sheetHandler && t.matches('input[type=number]')) { sheetHandler('input', t); return; }
   if (t.dataset.meta) {
     const m = metaFor(S.ui.supplier);
@@ -891,6 +928,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'sort') { S.settings.sort = t.value; save('settings'); refreshGrid(); }
+  if (t.id === 'maker') { S.ui.maker = t.value; S.ui.limit = PAGE; refreshGrid(); }
   if (t.dataset.setting) { S.settings[t.dataset.setting] = t.checked; save('settings'); if (t.dataset.setting === 'showOfficialImages') toast(t.checked ? '公式画像を表示します' : 'カテゴリー図を表示します'); }
   if (t.id === 'restoreFile' && t.files[0]) doRestore(t.files[0]);
 });
