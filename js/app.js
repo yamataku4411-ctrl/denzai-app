@@ -1,11 +1,12 @@
 import * as db from './db.js';
 import {
   STATUSES, statusLabel, CATEGORY_FILTERS, normalizeModel, matchesQuery, calcTotal, canOrderLoose, canOrderBox,
-  addToCart, buildOrderText, lineShareUrl, nextOrderNo, reorderToCart, validateNewProduct, isValidJan,
-  applyMovement, pendingQty, recommendedQty, expandCatalog, isPieceOrder,
+  addToCart, buildOrderText, nextOrderNo, reorderToCart, validateNewProduct, isValidJan,
+  applyMovement, pendingQty, recommendedQty, expandCatalog, isPieceOrder, mergeServerStatus, OPEN_STATUSES,
 } from './logic.js';
+import { api, pushSupported, pushState, enablePush, disablePush, isStandalone, isIOS } from './api.js';
 
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '2.0.0';
 const PAGE = 60; // ホームで一度に表示する件数
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,12 +17,13 @@ const S = {
   custom: [], overrides: {}, favorites: [], usage: {}, cart: [], cartMeta: {}, history: [],
   suppliers: [], settings: {}, recentPlaces: [], recentSites: [], inventory: {}, movements: [],
   catalogs: [], catalogProducts: [],
+  me: null, orders: [], ordersLoadedAt: 0,
   ui: { cat: 'すべて', q: '', supplier: null, maker: '', limit: PAGE },
 };
 const DEFAULT_SETTINGS = {
   showOfficialImages: true, includeOrderNo: false, includeSupplierName: false, sort: 'usage',
   greeting: 'お世話になっております。\n下記商品の発注をお願いします。', closing: 'よろしくお願いいたします。',
-  lastBackupAt: null,
+  lastBackupAt: null, ordererName: '',
 };
 
 async function load() {
@@ -127,7 +129,17 @@ const supName = (id) => (S.suppliers.find((s) => s.id === id) || { name: '(削�
 const cartFor = (sid) => S.cart.filter((c) => c.supplierId === sid && S.byId.has(c.productId));
 const fmtDate = (t) => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
+const isSupplier = () => !!(S.me && S.me.role === 'supplier');
+function applyRole() {
+  // 受注側（電材屋）は「受注」タブ、発注側は「お気に入り・発注リスト・発注履歴」を表示
+  const sup = isSupplier();
+  document.querySelectorAll('#nav [data-role="orderer"]').forEach((x) => { x.hidden = sup; });
+  document.querySelectorAll('#nav [data-role="supplier"]').forEach((x) => { x.hidden = !sup; });
+}
 function updateBadges() {
+  const ob = $('#ordersBadge'); const nn = S.orders.filter((o) => o.status === 'new').length;
+  if (ob) { ob.hidden = !nn; ob.textContent = nn; }
+  if (isSupplier()) { $('#cartbar').hidden = true; return; }
   const n = S.cart.filter((c) => S.byId.has(c.productId)).length;
   const b = $('#navBadge'); b.hidden = !n; b.textContent = n;
   const bar = $('#cartbar');
@@ -148,9 +160,12 @@ function route() {
   else if (name === 'cart') v.innerHTML = viewCart();
   else if (name === 'history') v.innerHTML = a ? viewHistoryDetail(a) : viewHistory();
   else if (name === 'settings') v.innerHTML = viewSettings(a, b);
+  else if (name === 'orders') v.innerHTML = a ? viewOrderDetail(a) : viewOrders();
   else v.innerHTML = viewHome(false);
+  applyRole();
   updateBadges();
   if (name === 'settings' && (a === 'add' || a === 'edit')) initProductForm(a === 'edit' ? b : null);
+  if (name === 'settings' && !a) renderPushBox();
 }
 window.addEventListener('hashchange', () => { window.scrollTo(0, 0); route(); });
 
@@ -182,10 +197,10 @@ function cardHtml(p) {
       ${imgHtml(p)}
       <div class="info"><div class="model">${esc(p.model)}</div><div class="name">${esc(p.name)}</div><div class="qty">${boxLabel(p)}</div></div>
     </button>
-    <div class="acts">
+    ${isSupplier() ? '' : `<div class="acts">
       <button class="fav" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${fav}" aria-label="お気に入り"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
       <button class="add" data-action="quick-add" data-id="${esc(p.id)}">＋ 追加</button>
-    </div>
+    </div>`}
   </article>`;
 }
 function gridHtml(favOnly) {
@@ -249,7 +264,7 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
       <div class="sumline"><span>合計発注数量${q.boxes && q.loose ? `<br><small class="muted">${p.boxQty}${esc(u)}×${q.boxes}箱＋バラ${q.loose}${esc(u)}</small>` : ''}</span><b id="sumTotal">${q.total}${esc(u)}</b></div>
       ${q.total <= 0 ? '<p class="err" style="text-align:center">数量を1以上にしてください</p>' : ''}
       <div class="stack">
-        <button class="btn primary" data-sa="commit" ${q.total <= 0 ? 'disabled' : ''}>${mode === 'edit' ? '数量を変更する' : '発注リストに追加'}</button>
+        <button class="btn primary" data-sa="commit" ${q.total <= 0 || isSupplier() ? 'disabled' : ''}>${mode === 'edit' ? '数量を変更する' : '発注リストに追加'}</button>
         <button class="btn" data-action="close-sheet">閉じる</button>
       </div>`, handler);
   };
@@ -361,11 +376,19 @@ function viewCart() {
 
   <div class="box"><h3>送信内容プレビュー</h3><pre class="preview" id="preview">${esc(preview)}</pre></div>
   ${m.pendingHistoryId ? `<div class="warnbox">この発注リストは履歴「${esc((S.history.find((h) => h.id === m.pendingHistoryId) || {}).orderNo || '')}」として保存済みです。送信・保存すると同じ履歴が更新されます。</div>` : ''}
+  ${serverWarn()}
+  <div class="field"><label for="ordererName">発注者名（電材屋に表示されます）</label><input id="ordererName" data-setting-text="ordererName" value="${esc(S.settings.ordererName)}" placeholder="例：山田電気 山田"></div>
   <div class="stack">
-    <button class="btn line" data-action="send-line">LINEで発注する</button>
-    <div class="btn-row"><button class="btn" data-action="copy-order">発注内容をコピー</button><button class="btn" data-action="save-draft">発注リストを保存</button></div>
+    <button class="btn primary" data-action="send-order" ${S.me && !S.me.error ? '' : 'disabled'}>電材屋へ発注する</button>
+    <button class="btn" data-action="save-draft">発注リストを保存（まだ送らない）</button>
     <button class="btn danger small" data-action="cart-clear" style="width:100%">この発注先のリストを空にする</button>
   </div>`;
+}
+/** 受注サーバーにつながらないときの案内 */
+function serverWarn() {
+  if (!S.me) return '<div class="warnbox">受注サーバーに接続しています…</div>';
+  if (S.me.error) return `<div class="warnbox">${esc(S.me.error)} <button class="btn small" data-action="retry-me">再接続</button></div>`;
+  return '';
 }
 function upsertHistory(sid, status) {
   const m = metaFor(sid);
@@ -400,17 +423,28 @@ async function copyText(text) {
     ta.remove(); return ok;
   }
 }
-function confirmSentSheet(h) {
-  openSheet(`<h3 style="margin:4px 0 8px">LINEで送信しましたか？</h3>
-    <p class="muted">発注番号 ${esc(h.orderNo)}（${esc(h.supplierName)}）<br>LINEで相手を選んで<b>送信ボタンを押した場合のみ</b>「送信した」を選んでください。共有画面を開いただけでは発注済みになりません。</p>
-    <div class="stack">
-      <button class="btn primary" data-sa="sent">送信した（発注済みにする）</button>
-      <button class="btn" data-sa="notyet">まだ送信していない</button>
-      <button class="btn" data-sa="copy">文章をコピーして別の方法で送る</button>
-    </div>`, async (act) => {
-    if (act === 'sent') markOrdered(h.id);
-    if (act === 'notyet') { localStorage.removeItem('denzai-awaiting-confirm'); closeSheet(); toast('「送信未確認」のまま保存しました'); route(); }
-    if (act === 'copy') { toast((await copyText(h.text)) ? 'コピーしました' : 'コピーできませんでした'); }
+function sendOrderSheet(sid) {
+  const lines = cartLines(sid);
+  const m = metaFor(sid);
+  openSheet(`<h3 style="margin:4px 0 8px">電材屋へ発注しますか？</h3>
+    <p class="muted">${lines.length}品目${m.site ? `／現場：${esc(m.site)}` : ''}${m.deliveryDate ? `／納期：${esc(m.deliveryDate)}` : ''}<br>送信すると電材屋のアプリに届き、通知が出ます。</p>
+    <div class="stack"><button class="btn primary" data-sa="send">発注する</button><button class="btn" data-action="close-sheet">やめる</button></div>`, async (act, el) => {
+    if (act !== 'send') return;
+    el.disabled = true; el.textContent = '送信中…';
+    let h;
+    try { h = upsertHistory(sid, 'draft'); } catch (err) { toast(err.message); closeSheet(); return; }
+    try {
+      const { order } = await api('orders', { method: 'POST', body: {
+        clientId: h.id, orderNo: h.orderNo, ordererName: S.settings.ordererName, supplierName: h.supplierName, items: h.items,
+        deliveryDate: h.deliveryDate, place: h.place, site: h.site, note: h.note, text: h.text,
+      } });
+      h.serverId = order.id; h.serverStatus = order.status;
+      markOrdered(h.id);
+      toast(`${h.orderNo} を電材屋へ発注しました`);
+    } catch (err) {
+      closeSheet(); route();
+      toast(`送信できませんでした：${err.message}（発注リストは残っています）`);
+    }
   });
 }
 function markOrdered(hid) {
@@ -422,8 +456,7 @@ function markOrdered(hid) {
     S.cartMeta[h.supplierId] = {};
     save('cart'); save('cartMeta');
   }
-  save('history'); closeSheet(); toast(`${h.orderNo} を発注済みにしました`);
-  localStorage.removeItem('denzai-awaiting-confirm');
+  save('history'); closeSheet();
   route();
 }
 
@@ -443,14 +476,15 @@ function viewHistory() {
 function viewHistoryDetail(id) {
   const h = S.history.find((x) => x.id === id);
   if (!h) return '<div class="empty">履歴が見つかりません</div>';
-  const canReceive = h.status === 'ordered' || h.status === 'partial';
+  const canReceive = OPEN_STATUSES.includes(h.status);
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#history" aria-label="戻る">‹</button>発注 No.${esc(h.orderNo)}</h2>
   <div class="box"><table class="kv">
     <tr><th>発注日</th><td>${esc(fmtDate(h.createdAt))}</td></tr>
     <tr><th>発注番号</th><td>${esc(h.orderNo)}</td></tr>
     <tr><th>発注先</th><td>${esc(h.supplierName)}</td></tr>
     <tr><th>ステータス</th><td><span class="st st-${h.status}">${esc(statusLabel(h.status))}</span></td></tr>
-    ${h.orderedAt ? `<tr><th>送信確認</th><td>${esc(fmtDate(h.orderedAt))}</td></tr>` : ''}
+    ${h.orderedAt ? `<tr><th>${h.serverId ? '送信日時' : '送信確認'}</th><td>${esc(fmtDate(h.orderedAt))}</td></tr>` : ''}
+    ${h.supplierNote ? `<tr><th>電材屋から</th><td><b>${esc(h.supplierNote)}</b></td></tr>` : ''}
     ${h.deliveryDate ? `<tr><th>希望納期</th><td>${esc(h.deliveryDate)}</td></tr>` : ''}
     ${h.place ? `<tr><th>納品場所</th><td>${esc(h.place)}</td></tr>` : ''}
     ${h.site ? `<tr><th>現場名</th><td>${esc(h.site)}</td></tr>` : ''}
@@ -461,12 +495,14 @@ function viewHistoryDetail(id) {
       <button class="btn small" data-action="reorder-one" data-h="${esc(h.id)}" data-id="${esc(it.productId)}">再発注</button></div>`).join('')}</div>
   <div class="stack" style="margin-bottom:12px">
     <button class="btn primary" data-action="reorder" data-v="${esc(h.id)}">同じ内容で再発注（リストに追加）</button>
-    ${h.status === 'shared' ? `<button class="btn" data-action="confirm-sent" data-v="${esc(h.id)}">送信したことを確認して「発注済み」にする</button>` : ''}
+    ${h.serverId && h.status === 'ordered' ? `<button class="btn danger" data-action="cancel-order" data-v="${esc(h.id)}">この発注を取り消す（電材屋が受け付ける前のみ）</button>` : ''}
     ${h.status === 'draft' || h.status === 'shared' ? `<button class="btn" data-action="resume" data-v="${esc(h.id)}">この内容を発注リストに戻して編集</button>` : ''}
     ${canReceive ? `<button class="btn" data-action="receive" data-v="${esc(h.id)}">入荷を記録する</button>` : ''}
   </div>
-  <div class="box"><h3>ステータスを変更</h3><div class="status-grid">${STATUSES.map((s) => `<button class="chip" data-action="set-status" data-h="${esc(h.id)}" data-v="${s.key}" aria-pressed="${h.status === s.key}">${s.label}</button>`).join('')}</div>
-    <p class="muted">「発注済み」は相手への送信を確認できた場合のみ選んでください。</p></div>
+  ${h.serverId ? `<div class="box"><h3>入荷</h3><div class="status-grid">${['partial', 'received'].map((k) => `<button class="chip" data-action="set-status" data-h="${esc(h.id)}" data-v="${k}" aria-pressed="${h.status === k}">${statusLabel(k)}</button>`).join('')}</div>
+    <p class="muted">受付済み・出荷済みは電材屋の操作で自動的に変わります。</p></div>`
+    : `<div class="box"><h3>ステータスを変更</h3><div class="status-grid">${STATUSES.filter((s) => !['accepted', 'shipped'].includes(s.key)).map((s) => `<button class="chip" data-action="set-status" data-h="${esc(h.id)}" data-v="${s.key}" aria-pressed="${h.status === s.key}">${s.label}</button>`).join('')}</div>
+    <p class="muted">下書きを送るときは「この内容を発注リストに戻して編集」→「電材屋へ発注する」を使ってください。</p></div>`}
   <div class="box"><h3>発注文章</h3><pre class="preview">${esc(h.text)}</pre><div style="height:8px"></div><button class="btn small" data-action="copy-hist" data-v="${esc(h.id)}" style="width:100%">文章をコピー</button></div>
   <button class="btn danger small" data-action="hist-del" data-v="${esc(h.id)}" style="width:100%">この履歴を削除</button>`;
 }
@@ -497,6 +533,110 @@ function receiveSheet(h) {
     render();
   };
   render();
+}
+
+/* ================= 受注サーバー ================= */
+async function loadMe() {
+  try { S.me = await api('me'); } catch (err) { S.me = { error: err.message, kind: err.kind }; }
+  applyRole();
+}
+function applyServerOrder(h, o) {
+  const next = mergeServerStatus(h.status, o.status);
+  if (next !== h.status) { h.status = next; h.statusLog.push({ status: next, at: o.updatedAt, by: 'server' }); }
+  h.serverStatus = o.status; h.supplierNote = o.supplierNote || '';
+}
+/** 発注側: 電材屋の受付・出荷状況を発注履歴に反映 */
+async function syncHistory() {
+  if (!S.me || S.me.error || isSupplier() || !S.history.some((h) => h.serverId)) return false;
+  let changed = false;
+  try {
+    const { orders } = await api('orders');
+    for (const o of orders) {
+      const h = S.history.find((x) => x.serverId === o.id); if (!h) continue;
+      const before = `${h.status}|${h.supplierNote || ''}`;
+      applyServerOrder(h, o);
+      if (before !== `${h.status}|${h.supplierNote || ''}`) changed = true;
+    }
+    if (changed) await save('history');
+  } catch { /* 通信できないときは次回 */ }
+  return changed;
+}
+/** 受注側: 受注一覧を取得 */
+async function loadOrders() {
+  try { const { orders } = await api('orders'); S.orders = orders; S.ordersLoadedAt = Date.now(); S.ordersError = ''; } catch (err) { S.ordersError = err.message; }
+}
+let refreshing = false;
+async function refreshServer() {
+  if (refreshing) return; refreshing = true;
+  try {
+    if (!S.me || S.me.error) await loadMe();
+    const r = location.hash.slice(1).split('/')[0];
+    if (isSupplier()) {
+      const before = JSON.stringify(S.orders.map((o) => [o.id, o.updatedAt]));
+      await loadOrders();
+      if (r === 'orders' && before !== JSON.stringify(S.orders.map((o) => [o.id, o.updatedAt])) && $('#sheet').hidden) route(); else updateBadges();
+    } else if (await syncHistory()) { if (r === 'history') route(); }
+  } finally { refreshing = false; }
+}
+const ORDER_ST = { new: '受付待ち', accepted: '受付済み', shipped: '出荷済み', cancelled: 'キャンセル' };
+const ORDER_CLS = { new: 'shared', accepted: 'ordered', shipped: 'received', cancelled: 'cancelled' };
+function viewOrders() {
+  if (!isSupplier()) return '<div class="empty">受注側のアカウントで開いてください</div>';
+  const f = S.ui.ofilter || 'open';
+  const list = S.orders.filter((o) => f === 'all' || (f === 'open' ? o.status === 'new' || o.status === 'accepted' : o.status === f));
+  const cnt = (k) => S.orders.filter((o) => o.status === k).length;
+  return `<h2 class="page-title">受注一覧</h2>
+  ${S.ordersError ? `<div class="warnbox">${esc(S.ordersError)}</div>` : ''}
+  <div class="chips">${[['open', `未出荷（${cnt('new') + cnt('accepted')}）`], ['new', `受付待ち（${cnt('new')}）`], ['accepted', '受付済み'], ['shipped', '出荷済み'], ['cancelled', 'キャンセル'], ['all', 'すべて']]
+    .map(([k, l]) => `<button class="chip sm" data-action="ofilter" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div><div style="height:8px"></div>
+  ${list.map((o) => `<button class="hitem ${o.status === 'new' ? 'is-new' : ''}" data-action="goto" data-v="#orders/${esc(o.id)}">
+    <div class="h1"><span>${esc(fmtDate(o.createdAt))}</span><span class="st st-${ORDER_CLS[o.status]}">${ORDER_ST[o.status] || esc(o.status)}</span></div>
+    <div class="h2"><b>${esc(o.ordererName || o.orderer)}</b> ／ No.${esc(o.orderNo)} ／ ${o.items.length}品目</div>
+    ${o.site || o.deliveryDate ? `<div class="h2">${o.site ? `現場：${esc(o.site)}　` : ''}${o.deliveryDate ? `納期：${esc(o.deliveryDate)}` : ''}</div>` : ''}
+    <div class="h2 model" style="font-weight:600">${esc(o.items.slice(0, 3).map((i) => i.model).join('・'))}${o.items.length > 3 ? ' 他' : ''}</div>
+  </button>`).join('') || `<div class="empty">${S.ordersLoadedAt ? '該当する発注はありません' : '読み込み中…'}</div>`}
+  <p class="muted">${S.ordersLoadedAt ? `最終更新 ${esc(fmtDate(S.ordersLoadedAt))}（開いている間は1分ごとに更新）` : ''}</p>`;
+}
+function viewOrderDetail(id) {
+  const o = S.orders.find((x) => x.id === id);
+  if (!o) return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#orders" aria-label="戻る">‹</button>発注</h2><div class="empty">${S.ordersLoadedAt ? '発注が見つかりません' : '読み込み中…'}</div>`;
+  const btn = (st, label, cls = '') => `<button class="btn ${cls}" data-action="order-status" data-v="${esc(o.id)}" data-s="${st}">${label}</button>`;
+  return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#orders" aria-label="戻る">‹</button>発注 No.${esc(o.orderNo)}</h2>
+  <div class="box"><table class="kv">
+    <tr><th>状態</th><td><span class="st st-${ORDER_CLS[o.status]}">${ORDER_ST[o.status] || esc(o.status)}</span></td></tr>
+    <tr><th>発注者</th><td><b>${esc(o.ordererName || '')}</b><br><small class="muted">${esc(o.orderer)}</small></td></tr>
+    <tr><th>発注日時</th><td>${esc(fmtDate(o.createdAt))}</td></tr>
+    ${o.supplierName ? `<tr><th>宛先</th><td>${esc(o.supplierName)}</td></tr>` : ''}
+    ${o.deliveryDate ? `<tr><th>希望納期</th><td><b>${esc(o.deliveryDate)}</b></td></tr>` : ''}
+    ${o.place ? `<tr><th>納品場所</th><td>${esc(o.place)}</td></tr>` : ''}
+    ${o.site ? `<tr><th>現場名</th><td>${esc(o.site)}</td></tr>` : ''}
+    ${o.note ? `<tr><th>備考</th><td>${esc(o.note)}</td></tr>` : ''}
+  </table></div>
+  <div class="box"><h3>商品（${o.items.length}品目）</h3>${o.items.map((it) => { const p = S.byId.get(it.productId); return `<div class="list-row">${p ? `<div style="width:64px;flex:none">${imgHtml(p)}</div>` : ''}<div class="grow"><div class="model">${esc(it.model)}</div><div class="muted">${esc(it.maker ? `${it.maker}　` : '')}${esc(it.name)}</div>
+      <div>${it.boxes ? `${it.boxQty}${esc(it.unit)}入り×${it.boxes}箱 ` : ''}${it.loose && it.boxes ? `バラ${it.loose}${esc(it.unit)} ` : ''}<b class="total">計${it.total}${esc(it.unit)}</b></div></div></div>`; }).join('')}</div>
+  <div class="stack" style="margin-bottom:12px">
+    ${o.status === 'new' ? btn('accepted', 'この発注を受け付ける', 'primary') : ''}
+    ${o.status === 'accepted' ? btn('shipped', '出荷済みにする', 'primary') : ''}
+  </div>
+  <div class="box"><h3>発注者へのメッセージ（任意）</h3><textarea id="supNote" placeholder="例：WTF7007は明後日入荷です">${esc(o.supplierNote || '')}</textarea>
+    <div style="height:8px"></div><button class="btn small" data-action="order-msg" data-v="${esc(o.id)}" style="width:100%">メッセージだけ送る</button>
+    <p class="muted">受付・出荷・キャンセルのときも、ここに書いた内容が一緒に届きます。</p></div>
+  <div class="box"><h3>発注文章</h3><pre class="preview">${esc(o.text || '')}</pre><div style="height:8px"></div><button class="btn small" data-action="copy-order-text" data-v="${esc(o.id)}" style="width:100%">文章をコピー</button></div>
+  ${o.status === 'new' || o.status === 'accepted' ? btn('cancelled', 'この発注をキャンセルする（受けられない）', 'danger small') : ''}
+  <div class="box" style="margin-top:12px"><h3>履歴</h3>${(o.log || []).map((l) => `<div class="muted">${esc(fmtDate(l.at))}　${ORDER_ST[l.status] || esc(l.status)}${l.note ? `　「${esc(l.note)}」` : ''}</div>`).join('')}</div>`;
+}
+async function setOrderStatus(id, status) {
+  const o = S.orders.find((x) => x.id === id); if (!o) return;
+  const note = ($('#supNote') || {}).value ?? '';
+  const st = status || o.status;
+  if (st === 'cancelled' && !confirm(`発注 ${o.orderNo}（${o.ordererName || o.orderer}）をキャンセルします。発注者に通知されます。よろしいですか？`)) return;
+  if (!status && !note.trim()) { toast('メッセージを入力してください'); return; }
+  try {
+    const { order } = await api(`orders/${id}/status`, { method: 'POST', body: { status: st, note } });
+    S.orders = S.orders.map((x) => (x.id === id ? order : x));
+    toast(status ? `「${ORDER_ST[st]}」にしました。発注者に通知しました` : 'メッセージを送りました');
+  } catch (err) { toast(err.message); await loadOrders(); }
+  route();
 }
 
 /* ================= 在庫 ================= */
@@ -569,9 +709,32 @@ function viewSettings(a, b) {
     <a href="#settings/backup">バックアップ・復元</a>
     <a href="#settings/about">使い方・アプリ情報</a>
   </div>
+  ${viewAccountBox()}
   <div class="box"><h3>商品画像</h3>
     <label class="toggle"><span>メーカー公式画像を表示<br><small class="muted">各メーカー公式サイトの画像を端末が直接読み込みます（通信が必要）。オーデリックの画像は公式画像を縮小してアプリに同梱しています。</small></span><input type="checkbox" data-setting="showOfficialImages" ${S.settings.showOfficialImages ? 'checked' : ''}></label>
     <p class="muted">公式画像がない商品・OFFの場合はカテゴリー図を表示します。各商品は「商品マスター管理」から自分で撮った写真を登録できます（登録写真が最優先）。</p></div>`;
+}
+function viewAccountBox() {
+  const me = S.me;
+  if (!me) return '<div class="box"><h3>アカウント・通知</h3><p class="muted">受注サーバーに接続しています…</p></div>';
+  if (me.error) return `<div class="box"><h3>アカウント・通知</h3><p class="muted">${esc(me.error)}</p><button class="btn small" data-action="retry-me">再接続</button></div>`;
+  const sup = isSupplier();
+  let note = '';
+  if (!pushSupported()) note = isIOS() && !isStandalone() ? 'iPhoneでは、Safariで「ホーム画面に追加」したアプリから開くと通知を受け取れます（iOS 16.4以降）。' : 'この端末・ブラウザは通知に対応していません。';
+  return `<div class="box"><h3>アカウント・通知</h3>
+    <table class="kv"><tr><th>ログイン</th><td>${esc(me.email)}</td></tr><tr><th>種類</th><td>${sup ? '<b>受注側（電材屋）</b>' : '発注側'}</td></tr></table>
+    ${sup ? '' : `<div class="field"><label for="ordererName2">発注者名（電材屋に表示されます）</label><input id="ordererName2" data-setting-text="ordererName" value="${esc(S.settings.ordererName)}" placeholder="例：山田電気 山田"></div>`}
+    <p class="muted">${sup ? '新しい発注が届いたときに' : '電材屋が発注を受け付けた・出荷したときに'}この端末へ通知します。</p>
+    ${note ? `<p class="muted">${note}</p>` : `<div id="pushBox"><p class="muted">確認中…</p></div>`}</div>`;
+}
+async function renderPushBox() {
+  const box = $('#pushBox'); if (!box || !S.me || S.me.error) return;
+  const st = await pushState(S.me.vapidPublicKey).catch(() => 'off');
+  if (!$('#pushBox')) return;
+  box.innerHTML = st === 'on'
+    ? '<p><span class="tag-ok">この端末で通知を受け取ります</span></p><div class="btn-row"><button class="btn small" data-action="push-test">テスト通知</button><button class="btn small" data-action="push-off">通知を止める</button></div>'
+    : st === 'denied' ? '<p class="muted">通知がブロックされています。端末の設定でこのアプリの通知を許可してください。</p>'
+      : '<button class="btn primary" data-action="push-on">この端末で通知を受け取る</button>';
 }
 function viewSuppliers() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>発注先の管理</h2>
@@ -581,7 +744,7 @@ function viewSuppliers() {
     ${S.suppliers.length > 1 ? `<button class="del" data-action="sup-del" data-v="${esc(s.id)}">削除</button>` : ''}</div>`).join('')}</div>
   <div class="field"><label for="newSup">発注先を追加</label><input id="newSup" placeholder="例：〇〇電材 本店"></div>
   <button class="btn primary" data-action="sup-add">追加する</button>
-  <p class="muted">発注リストは発注先ごとに分けて保存されます。LINEの送信先そのものはLINEの画面で選びます。</p>`;
+  <p class="muted">発注リストは発注先ごとに分けて保存されます。発注は受注側のアプリ（電材屋）に届き、発注先名も一緒に表示されます。</p>`;
 }
 function viewMessage() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>発注文章の設定</h2>
@@ -603,7 +766,7 @@ function viewProducts() {
 }
 function viewBackup() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>バックアップ・復元</h2>
-  <div class="box"><h3>バックアップ</h3><p class="muted">発注リスト・履歴・お気に入り・追加商品・登録写真・在庫・設定を1つのファイルに保存します。iPhoneでは共有画面から「ファイルに保存」やLINEの自分宛て（Keepメモ）に保存できます。</p>
+  <div class="box"><h3>バックアップ</h3><p class="muted">発注リスト・履歴・お気に入り・追加商品・登録写真・在庫・設定を1つのファイルに保存します。iPhoneでは共有画面から「ファイルに保存」で保存できます。</p>
     <button class="btn primary" data-action="backup">バックアップファイルを作成</button>
     <p class="muted">最終バックアップ：${S.settings.lastBackupAt ? esc(fmtDate(S.settings.lastBackupAt)) : 'なし'}</p></div>
   <div class="box"><h3>復元</h3><p class="muted">バックアップファイルを選ぶと、現在のデータを置き換えて復元します。</p>
@@ -613,7 +776,7 @@ function viewBackup() {
 function viewAbout() {
   return `<h2 class="page-title"><button class="back" data-action="goto" data-v="#settings" aria-label="戻る">‹</button>使い方・アプリ情報</h2>
   <div class="box"><h3>ホーム画面に追加</h3><p><b>iPhone：</b>Safariで開き、下の共有ボタン（□↑）→「ホーム画面に追加」。<br><b>Android：</b>Chromeで開き、右上︙→「ホーム画面に追加」または「アプリをインストール」。</p></div>
-  <div class="box"><h3>発注の流れ</h3><ol style="padding-left:20px;margin:0"><li>商品カードをタップ → 箱数・バラを＋－で選ぶ</li><li>「発注リスト」で内容を確認</li><li>「LINEで発注する」→ LINEで送信先を選んで送信</li><li>アプリに戻って「送信した」を選ぶ → 発注済み</li></ol></div>
+  <div class="box"><h3>発注の流れ</h3><ol style="padding-left:20px;margin:0"><li>商品カードをタップ → 箱数・バラを＋－で選ぶ</li><li>「発注リスト」で内容を確認</li><li>「電材屋へ発注する」→ 電材屋のアプリに届き、通知が出ます</li><li>電材屋が受け付ける・出荷すると「発注履歴」の状態が変わり、通知が届きます</li></ol></div>
   <div class="box"><h3>アプリ情報</h3><table class="kv"><tr><th>バージョン</th><td>${APP_VERSION}</td></tr><tr><th>商品マスター</th><td>${esc(S.master.updatedAt)}（基本${S.master.products.length}件）</td></tr>
     ${S.catalogs.map((c) => `<tr><th>${esc(c.maker)}</th><td>${c.items.length.toLocaleString()}件（${esc(c.checkedAt)}確認）<br><a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.source)}</a></td></tr>`).join('')}<tr><th>保存先</th><td>この端末のブラウザ内（IndexedDB）</td></tr></table></div>`;
 }
@@ -841,19 +1004,26 @@ document.addEventListener('click', async (e) => {
     case 'cart-clear': if (confirm('この発注先の発注リストを空にしますか？')) { S.cart = S.cart.filter((x) => x.supplierId !== S.ui.supplier); S.cartMeta[S.ui.supplier] = {}; save('cart'); save('cartMeta'); route(); } break;
     case 'meta-set': { const m = metaFor(S.ui.supplier); m[el.dataset.f] = m[el.dataset.f] === v && el.dataset.f === 'deliveryDate' ? '' : v; save('cartMeta'); route(); break; }
     case 'meta-clear': { const m = metaFor(S.ui.supplier); ['deliveryDate', 'place', 'site', 'note'].forEach((k) => delete m[k]); save('cartMeta'); route(); break; }
-    case 'send-line': {
-      let h; try { h = upsertHistory(S.ui.supplier, 'shared'); } catch (err) { toast(err.message); break; }
-      localStorage.setItem('denzai-awaiting-confirm', h.id);
-      confirmSentSheet(h);
-      setTimeout(() => { window.location.href = lineShareUrl(h.text); }, 50);
-      break;
+    case 'send-order': {
+      if (!S.me || S.me.error) { toast(S.me ? S.me.error : '受注サーバーに接続中です'); break; }
+      if (!cartLines(S.ui.supplier).length) { toast('発注する商品がありません'); break; }
+      if (!String(S.settings.ordererName || '').trim()) { toast('発注者名を入力してください'); $('#ordererName') && $('#ordererName').focus(); break; }
+      sendOrderSheet(S.ui.supplier); break;
     }
-    case 'copy-order': {
-      const m = metaFor(S.ui.supplier);
-      let text; try { text = orderText(S.ui.supplier, m.pendingOrderNo || nextOrderNo(S.history)); } catch (err) { toast(err.message); break; }
-      toast((await copyText(text)) ? 'コピーしました。LINE等に貼り付けてください' : 'コピーできませんでした。プレビューを長押しして選択してください');
-      break;
+    case 'retry-me': await loadMe(); route(); break;
+    case 'cancel-order': {
+      const h = S.history.find((x) => x.id === v);
+      if (!confirm(`発注 ${h.orderNo} を取り消しますか？`)) break;
+      try { const { order } = await api(`orders/${h.serverId}/status`, { method: 'POST', body: { status: 'cancelled' } }); applyServerOrder(h, order); save('history'); toast('取り消しました'); } catch (err) { toast(err.message); await syncHistory(); }
+      route(); break;
     }
+    case 'push-on': try { await enablePush(S.me.vapidPublicKey); toast('通知をオンにしました'); } catch (err) { toast(err.message); } renderPushBox(); break;
+    case 'push-off': await disablePush(); toast('この端末の通知を止めました'); renderPushBox(); break;
+    case 'push-test': try { const r = await api('push/test', { method: 'POST' }); toast(r.sent ? 'テスト通知を送りました' : '通知を送れませんでした。もう一度「通知を受け取る」を押してください'); } catch (err) { toast(err.message); } break;
+    case 'ofilter': S.ui.ofilter = v; route(); break;
+    case 'order-status': await setOrderStatus(v, el.dataset.s); break;
+    case 'order-msg': await setOrderStatus(v, null); break;
+    case 'copy-order-text': { const o = S.orders.find((x) => x.id === v); toast((await copyText(o.text || '')) ? 'コピーしました' : 'コピーできませんでした'); break; }
     case 'save-draft': try { const h = upsertHistory(S.ui.supplier, 'draft'); toast(`下書き ${h.orderNo} として保存しました`); route(); } catch (err) { toast(err.message); } break;
     case 'hfilter': S.ui.hfilter = v; route(); break;
     case 'reorder': case 'reorder-one': {
@@ -873,12 +1043,11 @@ document.addEventListener('click', async (e) => {
       S.cartMeta[sid] = { deliveryDate: h.deliveryDate, place: h.place, site: h.site, note: h.note, pendingHistoryId: h.id, pendingOrderNo: h.orderNo };
       save('cart'); save('cartMeta'); location.hash = '#cart'; break;
     }
-    case 'confirm-sent': confirmSentSheet(S.history.find((x) => x.id === v)); break;
     case 'receive': receiveSheet(S.history.find((x) => x.id === v)); break;
     case 'set-status': {
       const h = S.history.find((x) => x.id === el.dataset.h);
       if (v === h.status) break;
-      if (v === 'ordered' && (h.status === 'draft' || h.status === 'shared')) { confirmSentSheet(h); break; }
+      if (!h.serverId && h.status === 'draft' && v !== 'cancelled') { toast('下書きは「発注リストに戻して編集」→「電材屋へ発注する」で送ってください'); break; }
       if (v === 'received' && !confirm('入荷済みにします。在庫への加算は「入荷を記録する」から行えます。よろしいですか？')) break;
       h.status = v; h.statusLog.push({ status: v, at: Date.now() }); save('history'); toast(`「${statusLabel(v)}」にしました`); route(); break;
     }
@@ -934,24 +1103,21 @@ document.addEventListener('change', (e) => {
   if (t.dataset.setting) { S.settings[t.dataset.setting] = t.checked; save('settings'); if (t.dataset.setting === 'showOfficialImages') toast(t.checked ? '公式画像を表示します' : 'カテゴリー図を表示します'); }
   if (t.id === 'restoreFile' && t.files[0]) doRestore(t.files[0]);
 });
-// LINEから戻ってきたら送信確認を表示
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  const hid = localStorage.getItem('denzai-awaiting-confirm');
-  const h = hid && S.history.find((x) => x.id === hid && x.status === 'shared');
-  if (h && $('#sheet').hidden) confirmSentSheet(h);
-});
+// アプリに戻ってきたら最新の受注・発注状況を取得
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshServer(); });
+setInterval(() => { if (document.visibilityState === 'visible' && isSupplier()) refreshServer(); }, 60e3);
 
 /* ================= 起動 ================= */
 (async function init() {
   try {
     await load();
+    localStorage.removeItem('denzai-awaiting-confirm');
     if (!location.hash) history.replaceState(null, '', '#home');
     route();
-    // LINE共有後にアプリが再読み込みされた場合も送信確認を出す
-    const hid = localStorage.getItem('denzai-awaiting-confirm');
-    const h = hid && S.history.find((x) => x.id === hid && x.status === 'shared');
-    if (h) confirmSentSheet(h); else if (hid) localStorage.removeItem('denzai-awaiting-confirm');
+    await loadMe();
+    if (isSupplier() && (location.hash === '#home' || location.hash === '#cart' || location.hash === '#fav')) history.replaceState(null, '', '#orders');
+    route();
+    refreshServer();
   } catch (e) {
     $('#view').innerHTML = `<div class="empty">読み込みに失敗しました。<br>${esc(e.message)}<br><button class="btn" onclick="location.reload()">再読み込み</button></div>`;
   }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  calcTotal, addToCart, buildOrderText, lineShareUrl, nextOrderNo, reorderToCart, normalizeModel, matchesQuery,
+  calcTotal, addToCart, buildOrderText, mergeServerStatus, statusLabel, nextOrderNo, reorderToCart, normalizeModel, matchesQuery,
   validateNewProduct, extractModelCandidates, isValidJan, applyMovement, pendingQty, recommendedQty, canOrderLoose,
   expandCatalog, CATEGORY_FILTERS,
 } from '../js/logic.js';
@@ -107,15 +107,15 @@ test('全33商品で文章に型番が省略されず含まれる', () => {
   assert.match(text, /\(21\) /);
 });
 
-test('LINE共有URL: encodeURIComponent で往復一致', () => {
-  const text = buildOrderText([{ product: P.WTF7074W, boxes: 1, loose: 0 }], { note: 'A&B #1 ＋100%' });
-  const url = lineShareUrl(text);
-  assert.ok(url.startsWith('https://line.me/R/share?text='));
-  assert.ok(!/[\s&#]/.test(url.slice(url.indexOf('=') + 1)));
-  assert.equal(decodeURIComponent(url.split('text=')[1]), text);
-  assert.equal(new URL(url).searchParams.get('text'), text);
+test('電材屋側のステータスを履歴に反映（入荷記録は上書きしない）', () => {
+  assert.equal(mergeServerStatus('ordered', 'new'), 'ordered');
+  assert.equal(mergeServerStatus('ordered', 'accepted'), 'accepted');
+  assert.equal(mergeServerStatus('accepted', 'shipped'), 'shipped');
+  assert.equal(mergeServerStatus('ordered', 'cancelled'), 'cancelled');
+  assert.equal(mergeServerStatus('partial', 'shipped'), 'partial');
+  assert.equal(mergeServerStatus('received', 'cancelled'), 'received');
+  assert.equal(statusLabel('shared'), 'LINE共有・送信未確認（旧）');
 });
-
 test('発注番号: 日付ごとの連番', () => {
   const d = new Date(2026, 11, 1);
   assert.equal(nextOrderNo([], d), '20261201-001');
@@ -167,8 +167,8 @@ test('在庫: 未登録は加算しない／入荷で増える／推奨発注', 
   inv = applyMovement(inv, { productId: 'A', type: 'in', qty: 10 });
   inv = applyMovement(inv, { productId: 'A', type: 'out', qty: 3 });
   assert.equal(inv.A.stock, 12);
-  const hist = [{ status: 'ordered', items: [{ productId: 'A', total: 20, received: 5 }] }, { status: 'shared', items: [{ productId: 'A', total: 99 }] }];
-  assert.equal(pendingQty(hist, 'A'), 15, '送信未確認は発注残に含めない');
+  const hist = [{ status: 'ordered', items: [{ productId: 'A', total: 20, received: 5 }] }, { status: 'draft', items: [{ productId: 'A', total: 99 }] }, { status: 'accepted', items: [{ productId: 'A', total: 4 }] }];
+  assert.equal(pendingQty(hist, 'A'), 19, '下書きは発注残に含めない・受付済みは含める');
   assert.equal(recommendedQty({ boxQty: 10 }, { stock: 2, minStock: 30 }, 5), 30);
   assert.equal(recommendedQty({ boxQty: 10 }, { stock: null, minStock: 30 }, 0), null);
 });

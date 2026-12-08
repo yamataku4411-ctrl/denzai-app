@@ -1,11 +1,15 @@
-// 実ブラウザでの動作テスト（iPhone相当の画面）: node tests/e2e.cjs http://localhost:8765/ [screenshotDir]
+// 実ブラウザでの動作テスト（iPhone相当の画面）: node tests/e2e.cjs http://localhost:8788/ [screenshotDir]
+// 受注サーバー込みで動かすには wrangler pages dev（.dev.vars に DEV_AUTH=1, SUPPLIER_EMAILS=denzai@test.local）で起動する
 const { chromium, devices } = require('playwright');
 const assert = require('assert/strict');
-const BASE = process.argv[2] || 'http://localhost:8765/';
+const BASE = process.argv[2] || 'http://localhost:8788/';
+const ORDERER = 'taro@test.local'; const SUPPLIER = 'denzai@test.local';
+// ローカル開発用ログイン（Cloudflare Access の代わり）: API へのリクエストにだけ付ける
+const devLogin = (ctx, email) => ctx.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-dev-email': email } }));
 const SHOTS = process.argv[3];
 const results = [];
 const step = async (name, fn) => {
-  try { await fn(); results.push(['OK', name]); } catch (e) { results.push(['NG', name, e.message.split('\n')[0]]); }
+  try { await fn(); results.push(['OK', name]); } catch (e) { results.push(['NG', name, e.message.split('\n').slice(0, 6).join(' ')]); }
 };
 
 (async () => {
@@ -14,8 +18,7 @@ const step = async (name, fn) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  let lineUrl = null;
-  await ctx.route('https://line.me/**', (r) => { lineUrl = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: '<p>LINE</p>' }); });
+  await devLogin(ctx, ORDERER);
   const shot = async (n) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${n}.png` }); };
   const sheetBtn = (t) => page.locator('#sheet .sheet-panel button', { hasText: t });
 
@@ -158,38 +161,65 @@ const step = async (name, fn) => {
     await page.click('.pick-grid button[data-v="2"]');
     assert.equal(await page.evaluate(() => window.__denzai.S.cart.find((x) => x.productId === 'WT50519').boxes), 2);
   });
-  await step('発注内容をコピー', async () => {
-    await page.click('[data-action="copy-order"]');
-    const clip = await page.evaluate(() => navigator.clipboard.readText());
-    assert.match(clip, /^【電材発注依頼】/);
-    assert.match(clip, /WTF7007\n/);
-  });
   await step('発注リストを保存→下書き履歴', async () => {
     await page.click('[data-action="save-draft"]');
     const h = await page.evaluate(() => window.__denzai.S.history);
     assert.equal(h.length, 1); assert.equal(h[0].status, 'draft');
   });
-  let sharedText;
-  await step('LINEで発注: 正しいURLで共有・発注済みにはしない', async () => {
-    await page.click('[data-action="send-line"]');
-    await page.waitForURL(/line\.me/);
-    assert.ok(lineUrl.startsWith('https://line.me/R/share?text='));
-    sharedText = decodeURIComponent(lineUrl.split('text=')[1]);
-    assert.match(sharedText, /^【電材発注依頼】\n\nお世話になっております。/);
-    assert.match(sharedText, /発注品目：3種類\nメーカー：Panasonic/);
-    await page.goBack(); await page.waitForSelector('#sheet:not([hidden])');
-    const h = await page.evaluate(() => window.__denzai.S.history);
-    assert.equal(h.length, 1, '下書きと同じ履歴を更新');
-    assert.equal(h[0].status, 'shared');
-    assert.equal(h[0].text, sharedText);
-    await shot('04-confirm');
+  await step('LINEの送信ボタンはない・発注者名が必要', async () => {
+    assert.equal(await page.locator('[data-action="send-line"], .btn.line').count(), 0);
+    assert.equal(await page.locator('text=LINE').count(), 0);
+    await page.click('[data-action="send-order"]');
+    assert.equal(await page.evaluate(() => window.__denzai.S.history[0].status), 'draft', '発注者名なしでは送らない');
   });
-  await step('送信確認後に発注済み・リストを空に', async () => {
-    await sheetBtn('送信した').click();
-    const s = await page.evaluate(() => ({ h: window.__denzai.S.history[0], c: window.__denzai.S.cart.length }));
-    assert.equal(s.h.status, 'ordered'); assert.equal(s.c, 0);
-    assert.ok(s.h.items.every((i) => i.model && i.total > 0));
-    assert.ok(s.h.orderNo && s.h.supplierName && s.h.createdAt);
+  let sentText;
+  await step('アプリ内で電材屋へ発注 → 発注済み・リストを空に', async () => {
+    await page.fill('#ordererName', '山田電気 山田');
+    await page.click('[data-action="send-order"]');
+    await sheetBtn('発注する').click();
+    await page.waitForFunction(() => window.__denzai.S.history[0].status === 'ordered');
+    const s = await page.evaluate(() => ({ h: window.__denzai.S.history[0], n: window.__denzai.S.history.length, c: window.__denzai.S.cart.length }));
+    assert.equal(s.n, 1, '下書きと同じ履歴を更新'); assert.equal(s.c, 0);
+    assert.ok(s.h.serverId); assert.ok(s.h.items.every((i) => i.model && i.total > 0));
+    assert.match(s.h.text, /^【電材発注依頼】\n\nお世話になっております。/);
+    sentText = s.h.text;
+  });
+  await step('受注側（電材屋）: 受注一覧に届き、受け付けてメッセージを送る', async () => {
+    const sctx = await browser.newContext({ ...devices['iPhone 13'] });
+    await devLogin(sctx, SUPPLIER);
+    const sp = await sctx.newPage(); sp.on('pageerror', (e) => errors.push('[受注側] ' + e.message));
+    await sp.goto(BASE);
+    await sp.waitForSelector('.hitem.is-new');
+    assert.match(sp.url(), /#orders$/);
+    assert.equal(await sp.locator('#nav [data-nav="cart"]').isVisible(), false, '受注側に発注リストは出さない');
+    assert.equal(await sp.textContent('#ordersBadge'), '1');
+    assert.match(await sp.textContent('.hitem'), /山田電気 山田.*3品目/s);
+    await sp.click('.hitem');
+    await sp.waitForSelector('#supNote');
+    assert.equal(await sp.locator('.list-row').count(), 3);
+    assert.equal(await sp.textContent('#view pre.preview'), sentText);
+    if (SHOTS) await sp.screenshot({ path: `${SHOTS}/04-supplier-order.png`, fullPage: true });
+    await sp.fill('#supNote', '明日の午前に届けます');
+    await sp.click('[data-action="order-status"][data-s="accepted"]');
+    await sp.waitForSelector('text=出荷済みにする');
+    assert.equal(await sp.evaluate(() => window.__denzai.S.orders[0].status), 'accepted');
+    // 受注側は発注できない
+    const r = await sp.evaluate(() => fetch('api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId: 'x', orderNo: '1', items: [{ model: 'A', total: 1 }] }) }).then((x) => x.status));
+    assert.equal(r, 403);
+    await sp.click('#nav [data-nav="home"]'); await sp.waitForSelector('.card');
+    assert.equal(await sp.locator('[data-action="quick-add"]').count(), 0, '受注側のホームは閲覧のみ');
+    await sctx.close();
+  });
+  await step('発注側: 受付済み・電材屋からのメッセージが履歴に反映', async () => {
+    await page.click('#nav [data-nav="history"]');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(() => window.__denzai.S.history[0].status === 'accepted');
+    await page.waitForSelector('.st-accepted');
+    await page.click('.hitem');
+    await page.waitForSelector('th:has-text("電材屋から")');
+    assert.match(await page.textContent('#view'), /電材屋から\s*明日の午前に届けます/);
+    assert.equal(await page.locator('[data-action="cancel-order"]').count(), 0, '受付後は取り消せない');
+    await shot('04-history-accepted');
   });
   await step('発注履歴から再発注', async () => {
     await page.click('#nav [data-nav="history"]');

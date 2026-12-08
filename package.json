@@ -4,8 +4,8 @@
   "private": true,
   "description": "電材かんたん発注（PWA）",
   "scripts": {
-    "start": "python3 -m http.server 8765",
-    "test": "node --test tests/logic.test.mjs",
-    "test:e2e": "node tests/e2e.cjs http://localhost:8765/"
+    "start": "npx wrangler pages dev . --port 8788 --d1 DB=denzai-local",
+    "test": "node --test tests/logic.test.mjs tests/server.test.mjs",
+    "test:e2e": "node tests/e2e.cjs http://localhost:8788/"
   }
 }

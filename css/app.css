@@ -122,6 +122,10 @@ details > summary { min-height: 48px; display: flex; align-items: center; font-w
 .st-draft { background: #eef2ff; color: #3730a3; }
 .st-shared { background: var(--warn-l); color: var(--warn); }
 .st-ordered { background: var(--green-l); color: var(--green-d); }
+.st-accepted { background: #dbeafe; color: #1e40af; }
+.st-shipped { background: #e0e7ff; color: #3730a3; }
+.hitem.is-new { border: 2px solid var(--warn); background: #fffbeb; }
+#nav a[hidden] { display: none; }
 .st-partial { background: #e0f2fe; color: #075985; }
 .st-received { background: #dcfce7; color: #166534; }
 .st-cancelled { background: var(--red-l); color: var(--red); }

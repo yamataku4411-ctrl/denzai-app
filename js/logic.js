@@ -1,13 +1,27 @@
 // 純粋関数（UI・保存に依存しない）— Node のテストからも import する
 export const STATUSES = [
   { key: 'draft', label: '下書き' },
-  { key: 'shared', label: 'LINE共有済み・送信未確認' },
-  { key: 'ordered', label: '発注済み' },
+  { key: 'ordered', label: '発注済み（受付待ち）' },
+  { key: 'accepted', label: '受付済み' },
+  { key: 'shipped', label: '出荷済み' },
   { key: 'partial', label: '一部入荷' },
   { key: 'received', label: '入荷済み' },
   { key: 'cancelled', label: 'キャンセル' },
 ];
-export const statusLabel = (k) => (STATUSES.find((s) => s.key === k) || { label: k }).label;
+const LEGACY_LABELS = { shared: 'LINE共有・送信未確認（旧）' };
+export const statusLabel = (k) => (STATUSES.find((s) => s.key === k) || { label: LEGACY_LABELS[k] || k }).label;
+/** 発注済みで、まだ入荷していない状態（発注残の対象） */
+export const OPEN_STATUSES = ['ordered', 'accepted', 'shipped', 'partial'];
+
+/**
+ * サーバー（電材屋側）のステータスを端末の履歴に反映する。
+ * 入荷記録（一部入荷・入荷済み）は端末側の情報なので上書きしない。
+ */
+export function mergeServerStatus(local, server) {
+  if (local === 'partial' || local === 'received') return local;
+  const map = { new: 'ordered', accepted: 'accepted', shipped: 'shipped', cancelled: 'cancelled' };
+  return map[server] || local;
+}
 
 /** 箱入数が不明（または1個単位指定）の商品は「1個から発注」：箱数を使わず個数だけで注文する */
 export const isPieceOrder = (p) => !!p.pieceOnly || !Number(p.boxQty);
@@ -150,11 +164,6 @@ export function buildOrderText(lines, opts = {}) {
   return out.join('\n');
 }
 
-export const LINE_SHARE_BASE = 'https://line.me/R/share?text=';
-export function lineShareUrl(text) {
-  return LINE_SHARE_BASE + encodeURIComponent(text);
-}
-
 /** 発注番号: YYYYMMDD-NNN（同日内で連番） */
 export function nextOrderNo(history, date = new Date()) {
   const d = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
@@ -225,7 +234,7 @@ export function applyMovement(inv, mv) {
 /** 発注残数 = 発注済み/一部入荷の履歴の (発注数 − 入荷数) の合計 */
 export function pendingQty(history, productId) {
   return history
-    .filter((h) => h.status === 'ordered' || h.status === 'partial')
+    .filter((h) => OPEN_STATUSES.includes(h.status))
     .flatMap((h) => h.items)
     .filter((it) => it.productId === productId)
     .reduce((a, it) => a + Math.max(0, it.total - (it.received || 0)), 0);
