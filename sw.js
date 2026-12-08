@@ -1,5 +1,5 @@
 // Service Worker: 通信できるときは常に最新を取得し、圏外のときだけ保存済みの画面で起動する
-const VERSION = 'v1.6.1';
+const VERSION = 'v1.6.2';
 const CACHE = `denzai-${VERSION}`;
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/logic.js', './js/db.js', './js/ocr.js',
