@@ -979,10 +979,10 @@
    "jan": null,
    "sortOrder": 32,
    "image": {
-    "officialUrl": null,
+    "officialUrl": "https://www2.panasonic.biz/ideacontout/CL/jp/content/image_dl/midea/thumbnail/WN3021SW.gif",
     "sourcePage": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?contents_view_flg=1&item_cd=WN3021SW&item_no=WN3021SW&b_cd=301&vcata_flg=1",
-    "checkedAt": "2026-12-01",
-    "usage": "公式画像なし（Vカタに掲載なし）。写真登録を推奨",
+    "checkedAt": "2026-12-08",
+    "usage": "公式画像（Vカタ）。表示できないときは箱写真の切り抜き",
     "photoUrl": "img/products/WN3021SW.jpg",
     "photoSource": "利用者撮影の箱写真から切り抜き（2026-12-01）"
    },
