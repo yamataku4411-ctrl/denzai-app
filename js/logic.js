@@ -9,6 +9,9 @@ export const STATUSES = [
 ];
 export const statusLabel = (k) => (STATUSES.find((s) => s.key === k) || { label: k }).label;
 
+/** 箱入数が不明（または1個単位指定）の商品は「1個から発注」：箱数を使わず個数だけで注文する */
+export const isPieceOrder = (p) => !!p.pieceOnly || !Number(p.boxQty);
+
 export const CATEGORY_FILTERS = ['すべて', 'スイッチ', 'ハンドル', 'コンセント', 'プレート', '取付枠', '取付金具', 'テレビ', 'LAN・通信', '照明', '配管・ボックス', 'ブレーカー・分電盤', 'その他', 'お気に入り'];
 
 /** 型番の正規化（重複判定・検索用）: 全角→半角、大文字化、空白とハイフンを除去 */
@@ -49,12 +52,15 @@ export function matchesQuery(p, q) {
 
 /** メーカーWebカタログの圧縮データを商品オブジェクトに展開する（箱入数はカタログに無いため常に要確認） */
 export function expandCatalog(cat, startOrder = 10000) {
-  return cat.items.map(([id, model, name, category, spec, price, img, url], i) => ({
+  return cat.items.map(([id, model, name, category, spec, price, img, url, boxQty], i) => ({
     id, model, maker: cat.maker, name, officialName: name, category, spec: spec || '',
-    listPriceExTax: price || null, boxQty: null, unit: '個',
-    boxQtyStatus: '要確認（メーカーWebカタログに箱入数の記載なし）', officialSalesUnit: '', allowLoose: true, jan: null,
+    listPriceExTax: price || null, boxQty: Number(boxQty) > 0 ? Number(boxQty) : null, unit: '個',
+    boxQtyStatus: Number(boxQty) > 0 ? 'メーカー公式（一梱入数）' : '要確認（メーカーWebカタログに箱入数の記載なし）→1個から発注',
+    officialSalesUnit: '', allowLoose: true, jan: null,
     sortOrder: startOrder + i, catalog: cat.key,
-    image: { officialUrl: img || null, checkedAt: cat.checkedAt, usage: 'hotlink' },
+    // 画像: http(s) はメーカーサイトから端末が直接表示、相対パスはアプリ同梱（メーカー公式画像を縮小保存したもの）
+    image: /^https?:/.test(img || '') ? { officialUrl: img, checkedAt: cat.checkedAt, usage: 'hotlink' }
+      : { officialUrl: null, photoUrl: img || null, photoSource: cat.imageSource || '', checkedAt: cat.checkedAt, usage: 'bundled' },
     verification: { source: cat.source, url: url || cat.sourceUrl, checkedAt: cat.checkedAt, nameMatched: true, note: '' },
   }));
 }
@@ -124,10 +130,9 @@ export function buildOrderText(lines, opts = {}) {
     out.push(`${circled(idx + 1)} ${p.model}`); // 型番は必ず先頭・省略しない
     out.push(p.name);
     if (boxes > 0) out.push(`${p.boxQty}${u}入り × ${boxes}箱`);
-    if (p.pieceOnly) out.push(`数量：${loose}${u}`); // 1個単位で注文する商品（箱入数を使わない）
+    if (isPieceOrder(p)) out.push(`数量：${loose}${u}`); // 1個から発注する商品（箱入数を使わない）
     else {
       if (loose > 0) out.push(`バラ：${loose}${u}`);
-      if (!p.boxQty) out.push('（箱入数要確認）');
     }
     out.push(`合計：${total}${u}`);
     out.push('', SEP, '');

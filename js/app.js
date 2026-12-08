@@ -2,10 +2,10 @@ import * as db from './db.js';
 import {
   STATUSES, statusLabel, CATEGORY_FILTERS, normalizeModel, matchesQuery, calcTotal, canOrderLoose, canOrderBox,
   addToCart, buildOrderText, lineShareUrl, nextOrderNo, reorderToCart, validateNewProduct, isValidJan,
-  applyMovement, pendingQty, recommendedQty, expandCatalog,
+  applyMovement, pendingQty, recommendedQty, expandCatalog, isPieceOrder,
 } from './logic.js';
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const PAGE = 60; // ホームで一度に表示する件数
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -120,8 +120,8 @@ document.addEventListener('error', (e) => {
 }, true);
 const unitOf = (p) => p.unit || '個';
 function boxLabel(p) {
-  if (p.pieceOnly) return `1${esc(unitOf(p))}から発注`;
-  return p.boxQty ? `${p.boxQty}${unitOf(p)}入り` : '<span class="tag-warn">箱入数 要確認</span>';
+  if (isPieceOrder(p)) return `1${esc(unitOf(p))}から発注`;
+  return `${p.boxQty}${esc(unitOf(p))}入り`;
 }
 const supName = (id) => (S.suppliers.find((s) => s.id === id) || { name: '(削除された発注先)' }).name;
 const cartFor = (sid) => S.cart.filter((c) => c.supplierId === sid && S.byId.has(c.productId));
@@ -241,10 +241,10 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
       <div class="sheet-head">${imgHtml(p)}<div><div class="model">${esc(p.model)}</div><div>${esc(p.name)}</div><div class="muted">${esc(p.maker || '')}${p.listPriceExTax ? `　希望小売 ${esc(p.listPriceExTax.toLocaleString())}円（税抜）` : ''}</div><div style="margin-top:4px;font-weight:700">${boxLabel(p)}</div></div></div>
       ${p.catalog ? `<p class="muted spec">${esc(p.spec)}${p.spec ? '<br>' : ''}<a href="${esc(p.verification.url)}" target="_blank" rel="noopener">メーカー公式ページで仕様・画像を確認 ›</a></p>` : ''}
       ${S.suppliers.length > 1 ? `<div class="chips" style="padding-top:0">${S.suppliers.map((s) => `<button class="chip sm" data-sa="sup" data-v="${esc(s.id)}" aria-pressed="${s.id === st.supplierId}">${esc(s.name)}</button>`).join('')}</div>` : ''}
-      ${p.pieceOnly ? '' : `<div class="stepper${boxOk ? '' : ' disabled'}"><div class="lbl">箱数<small>${boxOk ? `1箱＝${p.boxQty}${esc(u)}` : '箱入数が要確認のため選択できません'}</small></div>
+      ${isPieceOrder(p) ? '' : `<div class="stepper${boxOk ? '' : ' disabled'}"><div class="lbl">箱数<small>${boxOk ? `1箱＝${p.boxQty}${esc(u)}` : '箱入数が要確認のため選択できません'}</small></div>
         <div class="ctl"><button data-sa="box-" aria-label="箱数を減らす" ${boxOk ? '' : 'disabled'}>－</button><input id="inBox" type="number" inputmode="numeric" min="0" value="${q.boxes}" ${boxOk ? '' : 'disabled'} aria-label="箱数"><button class="plus" data-sa="box+" aria-label="箱数を増やす" ${boxOk ? '' : 'disabled'}>＋</button></div></div>`}
       ${boxOk ? `<div class="quick">${[1, 2, 3, 5, 10].map((n) => `<button data-sa="boxset" data-v="${n}">${n}箱</button>`).join('')}</div>` : ''}
-      <div class="stepper${looseOk ? '' : ' disabled'}"><div class="lbl">${p.pieceOnly ? '数量' : 'バラ'}<small>${looseOk ? `1${esc(u)}単位` : '箱単位でのみ発注できます'}</small></div>
+      <div class="stepper${looseOk ? '' : ' disabled'}"><div class="lbl">${isPieceOrder(p) ? '数量' : 'バラ'}<small>${looseOk ? `1${esc(u)}単位` : '箱単位でのみ発注できます'}</small></div>
         <div class="ctl"><button data-sa="loose-" aria-label="バラを減らす" ${looseOk ? '' : 'disabled'}>－</button><input id="inLoose" type="number" inputmode="numeric" min="0" value="${q.loose}" ${looseOk ? '' : 'disabled'} aria-label="バラ数量"><button class="plus" data-sa="loose+" aria-label="バラを増やす" ${looseOk ? '' : 'disabled'}>＋</button></div></div>
       <div class="sumline"><span>合計発注数量${q.boxes && q.loose ? `<br><small class="muted">${p.boxQty}${esc(u)}×${q.boxes}箱＋バラ${q.loose}${esc(u)}</small>` : ''}</span><b id="sumTotal">${q.total}${esc(u)}</b></div>
       ${q.total <= 0 ? '<p class="err" style="text-align:center">数量を1以上にしてください</p>' : ''}
@@ -279,12 +279,14 @@ function openQty(id, { mode = 'add', supplierId = S.ui.supplier } = {}) {
 }
 function quickAdd(id) {
   const p = S.byId.get(id);
-  if (!p || !canOrderBox(p)) { openQty(id); return; }
-  S.cart = addToCart(S.cart, p, 1, 0, S.ui.supplier);
+  if (!p) return;
+  const piece = isPieceOrder(p) && canOrderLoose(p);
+  if (!piece && !canOrderBox(p)) { openQty(id); return; }
+  S.cart = piece ? addToCart(S.cart, p, 0, 1, S.ui.supplier) : addToCart(S.cart, p, 1, 0, S.ui.supplier);
   S.usage[p.id] = (S.usage[p.id] || 0) + 1;
   save('usage'); save('cart');
   const c = S.cart.find((x) => x.productId === p.id && x.supplierId === S.ui.supplier);
-  toast(`${p.model} 1箱追加（計${calcTotal(p, c.boxes, c.loose).total}${unitOf(p)}）`);
+  toast(`${p.model} ${piece ? '1' + unitOf(p) : '1箱'}追加（計${calcTotal(p, c.boxes, c.loose).total}${unitOf(p)}）`);
   refreshGrid();
 }
 
@@ -298,7 +300,7 @@ function pickQty(id, field) {
   const other = isBox ? c.loose : c.boxes;
   const nums = [...Array(20)].map((_, i) => i + 1).concat([25, 30, 40, 50]);
   if (other > 0) nums.unshift(0);
-  const label = (n) => (isBox ? `${n}箱` : p.pieceOnly ? `${n}${u}` : `バラ${n}`);
+  const label = (n) => (isBox ? `${n}箱` : isPieceOrder(p) ? `${n}${u}` : `バラ${n}`);
   const sub = (n) => (isBox ? `${p.boxQty * n}${u}` : '');
   openSheet(`<h3 style="margin:4px 0 4px"><span class="model">${esc(p.model)}</span></h3><p class="muted" style="margin:0 0 10px">${esc(p.name)}<br>${isBox ? `1箱＝${p.boxQty}${esc(u)}　` : ''}選んだ数に変更します</p>
     <div class="pick-grid">${nums.map((n) => `<button data-sa="pick" data-v="${n}" aria-pressed="${c[field] === n}">${esc(label(n))}${sub(n) ? `<small>${esc(sub(n))}</small>` : ''}</button>`).join('')}</div>
@@ -336,10 +338,10 @@ function viewCart() {
   <div class="box">${lines.map((l) => {
     const p = l.product; const q = calcTotal(p, l.boxes, l.loose); const u = esc(unitOf(p));
     return `<div class="citem"><button class="tap" style="border:0;background:none;padding:0" data-action="edit-qty" data-id="${esc(p.id)}">${imgHtml(p)}</button>
-      <div><div class="model">${esc(p.model)}</div><div class="nm">${esc(p.name)}</div><div class="muted">${p.pieceOnly ? `1${u}から発注` : `箱入数：${p.boxQty ? `${p.boxQty}${u}` : '<span class="tag-warn">要確認</span>'}`}</div></div>
+      <div><div class="model">${esc(p.model)}</div><div class="nm">${esc(p.name)}</div><div class="muted">${isPieceOrder(p) ? `1${u}から発注` : `箱入数：${p.boxQty ? `${p.boxQty}${u}` : '<span class="tag-warn">要確認</span>'}`}</div></div>
       <div class="qrow">
         ${canOrderBox(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="-1" aria-label="箱を減らす">－</button><button class="mini-val" data-action="cq-pick" data-id="${esc(p.id)}" data-f="boxes" aria-label="箱数を選ぶ">${q.boxes}箱 ▾</button><button data-action="cq" data-id="${esc(p.id)}" data-f="boxes" data-d="1" aria-label="箱を増やす">＋</button></div>` : ''}
-        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><button class="mini-val" data-action="cq-pick" data-id="${esc(p.id)}" data-f="loose" aria-label="数量を選ぶ">${p.pieceOnly ? q.loose + u : 'バラ' + q.loose} ▾</button><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
+        ${canOrderLoose(p) ? `<div class="mini-step"><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="-1" aria-label="バラを減らす">－</button><button class="mini-val" data-action="cq-pick" data-id="${esc(p.id)}" data-f="loose" aria-label="数量を選ぶ">${isPieceOrder(p) ? q.loose + u : 'バラ' + q.loose} ▾</button><button data-action="cq" data-id="${esc(p.id)}" data-f="loose" data-d="1" aria-label="バラを増やす">＋</button></div>` : ''}
         <span class="total">計 ${q.total}${u}</span>
         <button class="del" data-action="cart-del" data-id="${esc(p.id)}">削除</button>
       </div></div>`;
@@ -568,7 +570,7 @@ function viewSettings(a, b) {
     <a href="#settings/about">使い方・アプリ情報</a>
   </div>
   <div class="box"><h3>商品画像</h3>
-    <label class="toggle"><span>メーカー公式画像を表示<br><small class="muted">画像はアプリに保存せず、パナソニック公式サイトの各型番ページの画像を端末が直接読み込みます（通信が必要）。</small></span><input type="checkbox" data-setting="showOfficialImages" ${S.settings.showOfficialImages ? 'checked' : ''}></label>
+    <label class="toggle"><span>メーカー公式画像を表示<br><small class="muted">各メーカー公式サイトの画像を端末が直接読み込みます（通信が必要）。オーデリックの画像は公式画像を縮小してアプリに同梱しています。</small></span><input type="checkbox" data-setting="showOfficialImages" ${S.settings.showOfficialImages ? 'checked' : ''}></label>
     <p class="muted">公式画像がない商品・OFFの場合はカテゴリー図を表示します。各商品は「商品マスター管理」から自分で撮った写真を登録できます（登録写真が最優先）。</p></div>`;
 }
 function viewSuppliers() {
@@ -596,7 +598,7 @@ function viewProducts() {
   <a class="btn primary" href="#settings/add">＋ 商品を追加</a><div style="height:10px"></div>
   <p class="muted">メーカーWebカタログから取り込んだ${S.catalogProducts.length.toLocaleString()}件は、ホームで商品カードをタップ→数量画面から発注できます（ここには基本商品と追加商品を表示）。</p>
   <div class="box">${S.allProducts.filter((p) => !p.catalog || S.overrides[p.id]).map((p) => `<div class="list-row"><div style="width:56px;flex:none">${imgHtml(p)}</div><div class="grow"><div class="model">${esc(p.model)}${p.hidden ? ' <span class="tag-warn">非表示</span>' : ''}</div><div class="muted">${esc(p.name)}</div>
-    <div>${p.boxQty ? `<span class="tag-ok">${p.boxQty}${esc(unitOf(p))}入</span>` : '<span class="tag-warn">箱入数 要確認</span>'} ${p.allowLoose === false ? '<span class="tag-warn">箱単位のみ</span>' : ''} ${p.source === 'custom' ? '<span class="tag-ok">追加商品</span>' : ''}</div></div>
+    <div>${p.boxQty ? `<span class="tag-ok">${p.boxQty}${esc(unitOf(p))}入</span>` : '<span class="tag-warn">箱入数 未登録（1個から発注）</span>'} ${p.allowLoose === false ? '<span class="tag-warn">箱単位のみ</span>' : ''} ${p.source === 'custom' ? '<span class="tag-ok">追加商品</span>' : ''}</div></div>
     <button class="btn small" data-action="goto" data-v="#settings/edit/${esc(p.id)}">編集</button></div>`).join('')}</div>`;
 }
 function viewBackup() {

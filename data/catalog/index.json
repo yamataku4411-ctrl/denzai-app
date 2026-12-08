@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-07",
+ "updatedAt": "2026-12-08",
  "catalogs": [
   {
    "file": "panasonic.json",
    "maker": "Panasonic",
-   "count": 1178
+   "count": 1172
   },
   {
    "file": "jimbo.json",
@@ -19,7 +19,12 @@
   {
    "file": "odelic.json",
    "maker": "ODELIC",
-   "count": 914
+   "count": 633
+  },
+  {
+   "file": "tempearl.json",
+   "maker": "テンパール",
+   "count": 300
   }
  ]
 }

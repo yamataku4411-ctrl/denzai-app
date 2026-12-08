@@ -64,11 +64,12 @@ const step = async (name, fn) => {
       assert.ok(await page.locator('.card').count() > 0, '複数語検索');
     } finally { await page.fill('#q', ''); await page.waitForTimeout(300); }
   });
-  await step('カタログ商品: 箱入数要確認・バラで発注・公式ページリンク', async () => {
+  await step('カタログ商品: 箱入数不明は1個から発注・公式ページリンク', async () => {
     try {
       await page.fill('#q', 'LEDD87050L(S)-LS'); await page.waitForTimeout(300);
       await page.click('.card .tap');
-      assert.equal(await page.locator('#sheet [data-sa="box+"]').isDisabled(), true, '箱数は選べない');
+      assert.equal(await page.locator('#sheet [data-sa="box+"]').count(), 0, '箱数の操作は出さない');
+      assert.match(await page.textContent('#sheet'), /1個から発注/);
       assert.match(await page.getAttribute('#sheet .spec a', 'href'), /^https:\/\/saturn\.tlt\.co\.jp\//);
       await page.click('[data-sa="loose+"]'); await page.click('[data-sa="loose+"]');
       assert.equal(await page.textContent('#sumTotal'), '3個', '初期1個＋2');
